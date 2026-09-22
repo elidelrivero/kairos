@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FDF8F3">
+  <title>Kairós</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main id="app">
+
+  <!-- ============ 1 · PERFIL ============ -->
+  <section class="screen" id="perfil" data-titulo="Perfil" data-tabs="no">
+    <div class="amanecer" aria-hidden="true">
+      <svg viewBox="0 0 390 132" width="100%" height="132" fill="none">
+        <circle cx="195" cy="132" r="72" fill="#E9A178"/>
+        <circle cx="195" cy="132" r="104" fill="none" stroke="#E0BFA3" stroke-width="1"/>
+        <path d="M0 131.5H390" stroke="#D8C3B0" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <div class="screen__body">
+      <header class="bloque">
+        <h1 class="titulo titulo--xl">Kairós</h1>
+        <p class="texto-apagado">Tu momento, en paz.</p>
+      </header>
+
+      <form class="bloque" id="form-perfil">
+        <div class="campo">
+          <label for="perfil-nombre">¿Cómo te llamas?</label>
+          <input class="input" type="text" id="perfil-nombre" name="nombre" placeholder="Tu nombre" required>
+        </div>
+
+        <div class="campo">
+          <label for="perfil-deporte">¿Qué deporte practicas?</label>
+          <input class="input" type="text" id="perfil-deporte" name="deporte" placeholder="Basketball, natación, futbol…" required>
+        </div>
+
+        <fieldset class="campo">
+          <legend>Tipo de deporte</legend>
+          <div class="opciones">
+            <label class="opcion">
+              <input type="radio" name="tipo" value="individual">
+              <span>Individual</span>
+            </label>
+            <label class="opcion">
+              <input type="radio" name="tipo" value="equipo" checked>
+              <span>De equipo</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="tarjeta fila">
+          <div class="fila__texto">
+            <span class="fila__titulo">Momento de fe</span>
+            <span class="texto-apagado texto-chico">Versículo del día y oración en tu rutina</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="fe" checked>
+            <span class="switch__pista" aria-hidden="true"></span>
+            <span class="sr-only">Activar momento de fe</span>
+          </label>
+        </div>
+
+        <div class="empuje"></div>
+
+        <a class="btn btn--primario" href="#/inicio">Comenzar</a>
+        <p class="texto-apagado texto-chico centrado">Tus datos se guardan solo en este dispositivo.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ 2 · INICIO ============ -->
+  <section class="screen" id="inicio" data-titulo="Inicio" data-tabs="si">
+    <div class="screen__body">
+      <header class="cabecera">
+        <div>
+          <span class="texto-apagado texto-chico" id="inicio-fecha">Hoy</span>
+          <h1 class="titulo">Hola de nuevo</h1>
+        </div>
+        <span class="avatar" aria-hidden="true">K</span>
+      </header>
+
+      <article class="tarjeta bloque-chico">
+        <span class="etiqueta">Frase del día</span>
+        <p class="cita">Todo lo puedo en Cristo que me fortalece.</p>
+        <span class="texto-apagado texto-chico">Filipenses 4:13</span>
+      </article>
+
+      <a class="cta" href="#/checkin">
+        <span class="cta__texto">
+          <strong>Voy a competir</strong>
+          <span>Check-in y rutina · 4 minutos</span>
+        </span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+
+      <a class="btn btn--suave" href="#/reflexion">Ya competí, quiero reflexionar</a>
+
+      <section class="bloque-chico">
+        <h2 class="subtitulo">Tu semana</h2>
+        <div class="stats">
+          <div class="stat"><strong>0</strong><span>sesiones</span></div>
+          <div class="stat"><strong>—</strong><span>confianza</span></div>
+          <div class="stat"><strong>—</strong><span>ansiedad</span></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 3 · CHECK-IN ============ -->
+  <section class="screen" id="checkin" data-titulo="Check-in" data-tabs="no">
+    <div class="screen__body">
+      <header class="cabecera-atras">
+        <a class="icono-link" href="#/inicio" aria-label="Volver al inicio">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span class="texto-apagado texto-chico">Paso 1 de 2</span>
+      </header>
+
+      <div class="bloque">
+        <h1 class="titulo">¿Cómo llegas hoy?</h1>
+        <p class="texto-apagado texto-chico">Responde rápido, sin pensarlo mucho.</p>
+      </div>
+
+      <form class="bloque" id="form-checkin">
+        <fieldset class="escala">
+          <legend>Ansiedad <span class="texto-apagado texto-chico">Tranquilo → Muy nervioso</span></legend>
+          <div class="escala__opciones">
+            <label><input type="radio" name="ansiedad" value="1"><span>1</span></label>
+            <label><input type="radio" name="ansiedad" value="2"><span>2</span></label>
+            <label><input type="radio" name="ansiedad" value="3" checked><span>3</span></label>
+            <label><input type="radio" name="ansiedad" value="4"><span>4</span></label>
+            <label><input type="radio" name="ansiedad" value="5"><span>5</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="escala">
+          <legend>Energía <span class="texto-apagado texto-chico">Agotado → Con todo</span></legend>
+          <div class="escala__opciones">
+            <label><input type="radio" name="energia" value="1"><span>1</span></label>
+            <label><input type="radio" name="energia" value="2"><span>2</span></label>
+            <label><input type="radio" name="energia" value="3" checked><span>3</span></label>
+            <label><input type="radio" name="energia" value="4"><span>4</span></label>
+            <label><input type="radio" name="energia" value="5"><span>5</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="escala">
+          <legend>Confianza <span class="texto-apagado texto-chico">Dudo → Seguro</span></legend>
+          <div class="escala__opciones">
+            <label><input type="radio" name="confianza" value="1"><span>1</span></label>
+            <label><input type="radio" name="confianza" value="2"><span>2</span></label>
+            <label><input type="radio" name="confianza" value="3" checked><span>3</span></label>
+            <label><input type="radio" name="confianza" value="4"><span>4</span></label>
+            <label><input type="radio" name="confianza" value="5"><span>5</span></label>
+          </div>
+        </fieldset>
+
+        <div class="tarjeta fila">
+          <label class="fila__titulo" for="checkin-sueno">Horas de sueño</label>
+          <div class="contador">
+            <button class="icono-btn" type="button" data-paso="-0.5" aria-label="Menos horas">−</button>
+            <output id="checkin-sueno" class="contador__valor">7.5</output>
+            <button class="icono-btn" type="button" data-paso="0.5" aria-label="Más horas">+</button>
+          </div>
+        </div>
+
+        <div class="empuje"></div>
+        <a class="btn btn--primario" href="#/rutina">Continuar a mi rutina</a>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ 4 · RUTINA ============ -->
+  <section class="screen screen--noche" id="rutina" data-titulo="Rutina" data-tabs="no" data-tema="noche">
+    <div class="screen__body">
+      <header class="cabecera-atras">
+        <a class="icono-link" href="#/checkin" aria-label="Volver al check-in">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span class="texto-apagado texto-chico">Paso 2 de 2 · 4 min</span>
+      </header>
+
+      <div class="bloque-chico">
+        <h1 class="titulo">Respira</h1>
+        <p class="texto-apagado texto-chico">Inhala 4 · Sostén 4 · Exhala 6</p>
+      </div>
+
+      <div class="respiracion">
+        <div class="respiracion__circulo">
+          <strong id="respiracion-fase">Inhala</strong>
+          <span id="respiracion-cuenta">4 segundos</span>
+        </div>
+      </div>
+
+      <article class="tarjeta tarjeta--noche">
+        <span class="etiqueta">Tu frase de enfoque</span>
+        <p class="cita">Juego con calma, no con miedo.</p>
+      </article>
+
+      <article class="tarjeta tarjeta--noche fila">
+        <div class="fila__texto">
+          <span class="fila__titulo">Momento de oración</span>
+          <span class="texto-apagado texto-chico">30 segundos en silencio</span>
+        </div>
+        <button class="btn btn--chico" type="button">Iniciar</button>
+      </article>
+
+      <div class="empuje"></div>
+      <a class="btn btn--claro" href="#/inicio">Estoy listo</a>
+    </div>
+  </section>
+
+  <!-- ============ 5 · REFLEXIÓN ============ -->
+  <section class="screen" id="reflexion" data-titulo="Reflexión" data-tabs="no">
+    <div class="screen__body">
+      <header class="cabecera-atras">
+        <a class="icono-link" href="#/inicio" aria-label="Volver al inicio">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span class="texto-apagado texto-chico">Hoy</span>
+      </header>
+
+      <h1 class="titulo">Después de competir</h1>
+
+      <form class="bloque" id="form-reflexion">
+        <div class="campo">
+          <label for="reflexion-bien">¿Qué salió bien?</label>
+          <textarea class="input" id="reflexion-bien" name="bien" rows="2" placeholder="Una sola cosa"></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="reflexion-mejorar">¿Qué puedo mejorar?</label>
+          <textarea class="input" id="reflexion-mejorar" name="mejorar" rows="2" placeholder="Una sola cosa"></textarea>
+        </div>
+
+        <fieldset class="escala">
+          <legend>¿Cómo me sentí?</legend>
+          <div class="escala__opciones">
+            <label><input type="radio" name="animo" value="1"><span>Mal</span></label>
+            <label><input type="radio" name="animo" value="2"><span>Bajo</span></label>
+            <label><input type="radio" name="animo" value="3" checked><span>Neutral</span></label>
+            <label><input type="radio" name="animo" value="4"><span>Bien</span></label>
+            <label><input type="radio" name="animo" value="5"><span>Pleno</span></label>
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label for="reflexion-rendimiento">Mi rendimiento: <output id="reflexion-valor">7</output> / 10</label>
+          <input class="rango" type="range" id="reflexion-rendimiento" name="rendimiento" min="1" max="10" value="7">
+        </div>
+
+        <div class="campo">
+          <label for="reflexion-metrica">Mi métrica del día</label>
+          <input class="input" type="text" id="reflexion-metrica" name="metrica" placeholder="Ej. 18 puntos, 5 rebotes">
+        </div>
+
+        <div class="empuje"></div>
+        <a class="btn btn--primario" href="#/historial">Guardar sesión</a>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ 6 · HISTORIAL ============ -->
+  <section class="screen" id="historial" data-titulo="Historial" data-tabs="si">
+    <div class="screen__body">
+      <header class="cabecera">
+        <h1 class="titulo">Historial</h1>
+        <span class="texto-apagado texto-chico" id="historial-conteo">0 sesiones</span>
+      </header>
+
+      <!-- Aquí app.js pintará las sesiones guardadas (etapa 3) -->
+      <ul class="lista" id="lista-sesiones"></ul>
+
+      <p class="vacio" id="historial-vacio">Todavía no hay sesiones. Registra tu primer check-in.</p>
+    </div>
+  </section>
+
+  <!-- ============ 7 · PROGRESO ============ -->
+  <section class="screen" id="progreso" data-titulo="Progreso" data-tabs="si">
+    <div class="screen__body">
+      <h1 class="titulo">Tu progreso</h1>
+
+      <div class="segmentado" role="group" aria-label="Periodo">
+        <button class="segmentado__btn is-active" type="button">6 semanas</button>
+        <button class="segmentado__btn" type="button">3 meses</button>
+        <button class="segmentado__btn" type="button">Todo</button>
+      </div>
+
+      <article class="tarjeta">
+        <h2 class="subtitulo">Confianza y rendimiento</h2>
+        <!-- Aquí irá el canvas de Chart.js (etapa 5) -->
+        <p class="vacio">La gráfica aparecerá cuando tengas al menos dos sesiones.</p>
+      </article>
+
+      <article class="tarjeta tarjeta--acento">
+        <span class="etiqueta">Lo que noté</span>
+        <p>Cuando tengas más sesiones, aquí verás cómo tu descanso y tu ánimo afectan tu rendimiento.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 8 · FRASES ============ -->
+  <section class="screen" id="frases" data-titulo="Frases" data-tabs="si">
+    <div class="screen__body">
+      <header>
+        <h1 class="titulo">Frases de enfoque</h1>
+        <p class="texto-apagado texto-chico">Aparecen en tu rutina antes de competir.</p>
+      </header>
+
+      <form class="agregar" id="form-frase">
+        <label class="sr-only" for="frase-nueva">Nueva frase</label>
+        <input class="input" type="text" id="frase-nueva" name="texto" placeholder="Escribe una frase nueva" required>
+        <button class="icono-btn icono-btn--primario" type="submit" aria-label="Agregar frase">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+
+      <!-- Aquí app.js pintará las frases guardadas (etapa 3) -->
+      <ul class="lista" id="lista-frases"></ul>
+
+      <p class="vacio" id="frases-vacio">Aún no tienes frases. Agrega la primera arriba.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ BARRA DE NAVEGACIÓN ============ -->
+<nav class="tabbar" id="tabbar" aria-label="Navegación principal">
+  <a href="#/inicio">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.2 12 3.4l9 6.8V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    Inicio
+  </a>
+  <a href="#/historial">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+    Historial
+  </a>
+  <a href="#/progreso">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M7 21v-7M12 21V6M17 21v-11"/></svg>
+    Progreso
+  </a>
+  <a href="#/frases">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z"/></svg>
+    Frases
+  </a>
+</nav>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Dependencias y builds (por si más adelante usas npm)
+node_modules/
+dist/
+build/
+
+# Variables de entorno
+.env
+.env.local

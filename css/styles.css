@@ -1,0 +1,337 @@
+/* ============================================================
+   KAIRÓS — hoja de estilos
+   1. Variables (los colores y medidas de toda la app)
+   2. Base
+   3. Estructura de pantallas
+   4. Tipografía
+   5. Componentes
+   6. Barra de navegación
+   7. Tema noche (pantalla de rutina)
+   ============================================================ */
+
+/* ---------- 1. VARIABLES ---------- */
+:root {
+  /* Paleta amanecer */
+  --bg:            #FDF8F3;
+  --superficie:    #FFFFFF;
+  --tinta:         #241E1A;
+  --apagado:       #6E635B;
+  --linea:         #E7DACC;
+  --acento:        #B4512B;
+  --acento-suave:  #F6EADF;
+  --acento-claro:  #E9A178;
+
+  /* Tema noche */
+  --noche:         #33293F;
+  --noche-sup:     #3D3149;
+  --noche-linea:   #4E415C;
+  --noche-tinta:   #F6EFE8;
+  --noche-apagado: #C9BBD1;
+
+  /* Medidas */
+  --radio:      14px;
+  --radio-lg:   18px;
+  --toque:      48px;   /* altura mínima para tocar con el dedo */
+  --ancho-app:  480px;
+  --espacio:    18px;
+
+  /* Tipografías */
+  --display: Fraunces, Georgia, 'Times New Roman', serif;
+  --texto:   'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- 2. BASE ---------- */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-tema="noche"] { background: var(--noche); }
+
+img, svg { display: block; max-width: 100%; }
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Foco visible para quien navega con teclado */
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- 3. ESTRUCTURA DE PANTALLAS ---------- */
+/* Cada <section class="screen"> es una pantalla.
+   app.js le pone la clase .is-active a la que toca mostrar. */
+.screen { display: none; }
+
+.screen.is-active {
+  display: block;
+  max-width: var(--ancho-app);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom)); /* espacio para la tabbar */
+}
+
+body:not(.con-tabbar) .screen.is-active { padding-bottom: 28px; }
+
+.screen__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  padding: calc(40px + env(safe-area-inset-top)) 22px 22px;
+  min-height: 100dvh;
+}
+
+.amanecer { background: var(--acento-suave); overflow: hidden; }
+.amanecer + .screen__body { padding-top: 24px; min-height: auto; }
+
+.bloque       { display: flex; flex-direction: column; gap: 16px; }
+.bloque-chico { display: flex; flex-direction: column; gap: 7px; }
+.empuje       { flex-grow: 1; min-height: 12px; }
+
+.cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.cabecera-atras { display: flex; align-items: center; gap: 8px; margin-left: -10px; }
+
+/* ---------- 4. TIPOGRAFÍA ---------- */
+.titulo {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 600; line-height: 1.15;
+  margin: 0; letter-spacing: -0.3px;
+}
+.titulo--xl { font-size: 42px; }
+
+.subtitulo { font-size: 14px; font-weight: 500; color: var(--apagado); margin: 0; }
+
+.cita { font-family: var(--display); font-size: 19px; line-height: 1.4; margin: 0; }
+
+.etiqueta {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--acento);
+}
+
+.texto-apagado { color: var(--apagado); }
+.texto-chico   { font-size: 13px; }
+.centrado      { text-align: center; }
+
+p { margin: 0; }
+
+/* ---------- 5. COMPONENTES ---------- */
+
+/* Tarjeta */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.tarjeta--acento { background: var(--acento-suave); border-color: #E7D3C0; }
+
+/* Fila: texto a la izquierda, control a la derecha */
+.fila { flex-direction: row; align-items: center; gap: 14px; }
+.fila__texto  { flex-grow: 1; display: flex; flex-direction: column; gap: 3px; }
+.fila__titulo { font-size: 15px; font-weight: 500; }
+
+/* Botones */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 54px; padding: 0 20px;
+  font-family: inherit; font-size: 16px; font-weight: 700;
+  border: 1px solid transparent; border-radius: var(--radio);
+  text-decoration: none; cursor: pointer;
+}
+.btn--primario { background: var(--acento); color: #FFFFFF; }
+.btn--primario:hover { background: #99421F; }
+.btn--suave    { background: var(--superficie); color: var(--tinta); border-color: var(--linea); font-weight: 500; }
+.btn--suave:hover { border-color: var(--acento); }
+.btn--claro    { background: var(--noche-tinta); color: var(--noche); }
+.btn--chico    { min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 500;
+                 background: #F0C3A2; color: var(--noche); }
+
+/* Llamada principal de la pantalla de inicio */
+.cta {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px; border-radius: var(--radio-lg);
+  background: var(--acento); color: #FFFFFF; text-decoration: none;
+}
+.cta:hover { background: #99421F; }
+.cta__texto { flex-grow: 1; display: flex; flex-direction: column; gap: 4px; }
+.cta__texto strong { font-size: 20px; }
+.cta__texto span   { font-size: 13px; color: #F5D9C9; }
+
+/* Botones de ícono */
+.icono-btn {
+  width: var(--toque); height: var(--toque);
+  display: flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 20px; color: var(--apagado);
+  background: #FAF3EC; border: 1px solid var(--linea);
+  border-radius: 12px; cursor: pointer;
+}
+.icono-btn:hover { border-color: var(--acento); color: var(--acento); }
+.icono-btn--primario { background: var(--acento); border-color: var(--acento); color: #FFFFFF; }
+.icono-btn--primario:hover { background: #99421F; color: #FFFFFF; }
+
+.icono-link {
+  width: var(--toque); height: var(--toque);
+  display: flex; align-items: center; justify-content: center;
+  color: inherit;
+}
+
+/* Campos de formulario */
+.campo { display: flex; flex-direction: column; gap: 7px; border: 0; padding: 0; margin: 0; }
+.campo label, .campo legend { font-size: 13px; font-weight: 500; color: var(--apagado); padding: 0; }
+
+.input {
+  width: 100%; min-height: var(--toque);
+  padding: 13px 14px;
+  font-family: inherit; font-size: 16px; color: var(--tinta);
+  background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: 12px;
+  resize: vertical;
+}
+.input::placeholder { color: #A2968C; }
+.input:focus { border-color: var(--acento); }
+
+.rango { width: 100%; height: var(--toque); accent-color: var(--acento); }
+
+/* Opciones tipo píldora (radios disfrazados de botones) */
+.opciones { display: flex; gap: 10px; }
+.opcion { flex-grow: 1; }
+.opcion input { position: absolute; opacity: 0; width: 0; height: 0; }
+.opcion span {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 10px;
+  font-size: 15px; font-weight: 500; color: var(--apagado);
+  background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: 12px; cursor: pointer;
+}
+.opcion input:checked + span { background: var(--acento); border-color: var(--acento); color: #FFFFFF; }
+.opcion input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* Escala 1–5 */
+.escala { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+.escala legend {
+  display: flex; justify-content: space-between; width: 100%; gap: 10px;
+  font-size: 15px; font-weight: 500; padding: 0;
+}
+.escala__opciones { display: flex; gap: 8px; }
+.escala__opciones label { flex-grow: 1; flex-basis: 0; }
+.escala__opciones input { position: absolute; opacity: 0; width: 0; height: 0; }
+.escala__opciones span {
+  display: flex; align-items: center; justify-content: center;
+  min-height: var(--toque); padding: 0 4px;
+  font-size: 15px; color: var(--apagado);
+  background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: 12px; cursor: pointer;
+}
+.escala__opciones input:checked + span {
+  background: var(--acento); border-color: var(--acento); color: #FFFFFF; font-weight: 700;
+}
+.escala__opciones input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* Interruptor */
+.switch { position: relative; display: inline-flex; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch__pista {
+  width: 52px; height: 30px; padding: 3px;
+  background: #D8CCC1; border-radius: 15px; cursor: pointer;
+  display: flex; align-items: center; transition: background .18s;
+}
+.switch__pista::after {
+  content: ""; width: 24px; height: 24px;
+  background: #FFFFFF; border-radius: 12px; transition: transform .18s;
+}
+.switch input:checked + .switch__pista { background: var(--acento); }
+.switch input:checked + .switch__pista::after { transform: translateX(22px); }
+.switch input:focus-visible + .switch__pista { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* Contador (horas de sueño) */
+.contador { display: flex; align-items: center; gap: 10px; }
+.contador__valor {
+  min-width: 52px; text-align: center;
+  font-family: var(--display); font-size: 22px; font-weight: 600;
+}
+
+/* Avatar y estadísticas */
+.avatar {
+  width: 44px; height: 44px; border-radius: 22px;
+  background: #F1E2D5; color: var(--acento);
+  font-size: 17px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.stats { display: flex; gap: 10px; }
+.stat {
+  flex-grow: 1; flex-basis: 0;
+  padding: 14px 12px;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.stat strong { font-family: var(--display); font-size: 24px; font-weight: 600; }
+.stat span   { font-size: 12px; color: var(--apagado); }
+
+/* Segmentado */
+.segmentado { display: flex; gap: 8px; }
+.segmentado__btn {
+  flex-grow: 1; min-height: 42px;
+  font-family: inherit; font-size: 14px; font-weight: 500; color: var(--apagado);
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; cursor: pointer;
+}
+.segmentado__btn.is-active { background: var(--acento); border-color: var(--acento); color: #FFFFFF; }
+
+/* Listas (sesiones y frases) */
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.agregar { display: flex; gap: 10px; align-items: stretch; }
+.agregar .input { flex-grow: 1; }
+.agregar .icono-btn { width: 52px; height: auto; }
+
+.vacio {
+  padding: 22px 16px; text-align: center;
+  font-size: 14px; color: var(--apagado);
+  background: var(--superficie); border: 1px dashed var(--linea); border-radius: var(--radio);
+}
+
+/* Respiración */
+.respiracion { display: flex; justify-content: center; padding: 8px 0; }
+.respiracion__circulo {
+  width: 200px; height: 200px; border-radius: 50%;
+  border: 2px solid var(--acento-claro);
+  background: rgba(233, 161, 120, .16);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.respiracion__circulo strong { font-family: var(--display); font-size: 30px; font-weight: 600; }
+.respiracion__circulo span   { font-size: 15px; color: var(--noche-apagado); }
+
+/* ---------- 6. BARRA DE NAVEGACIÓN ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  max-width: var(--ancho-app); margin: 0 auto;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid #EADCCE;
+  display: flex;
+}
+.tabbar[hidden] { display: none; }
+.tabbar a {
+  flex-grow: 1; flex-basis: 0; min-height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 500; color: var(--apagado); text-decoration: none;
+}
+.tabbar a.is-active { color: var(--acento); }
+
+/* ---------- 7. TEMA NOCHE ---------- */
+.screen--noche { background: var(--noche); color: var(--noche-tinta); }
+.screen--noche .texto-apagado { color: var(--noche-apagado); }
+.screen--noche .etiqueta      { color: #F0C3A2; }
+.tarjeta--noche { background: var(--noche-sup); border-color: var(--noche-linea); }
