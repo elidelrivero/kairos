@@ -3,6 +3,8 @@
 App para que cualquier deportista prepare su mente antes de competir y reflexione después.
 Proyecto integrador de Soluciones de Programación Móvil — Eli del Rivero.
 
+> *Tu momento, en paz.*
+
 ## Cómo abrirlo
 
 **Opción rápida:** doble clic en `index.html`.
@@ -11,7 +13,6 @@ Proyecto integrador de Soluciones de Programación Móvil — Eli del Rivero.
 en esta carpeta y corre un servidor local:
 
 ```bash
-# Con Python (ya viene en Mac y Linux; en Windows instálalo o usa la extensión de VS Code)
 python -m http.server 5500
 ```
 
@@ -27,6 +28,16 @@ En VS Code también sirve la extensión **Live Server**: clic derecho en `index.
 | `index.html` | Todas las pantallas de la app, una debajo de otra. Solo se ve la activa. |
 | `css/styles.css` | Los colores, tipografías y componentes. Arriba están las variables. |
 | `js/app.js` | La navegación entre pantallas y los detalles de la interfaz. |
+| `docs/` | Documentación del proyecto y prototipo. |
+
+## Documentación
+
+| Archivo | Contenido |
+| --- | --- |
+| `docs/requisitos.md` | Problema, usuario, RF, RNF, CRUD, historias de usuario y flujo |
+| `docs/01-definicion-y-requisitos.pdf` | El documento completo, con la encuesta y el plan por etapas |
+| `docs/prototipo/kairos-prototipo.pdf` | Las 8 pantallas diseñadas |
+| `docs/prototipo/png/` | Cada pantalla por separado, en alta resolución |
 
 ## Cómo funciona la navegación
 
@@ -54,6 +65,7 @@ Para navegar basta con un enlace normal: `<a href="#/inicio">`. No hay recargas.
 3. Enlaza a ella con `<a href="#/tunombre">`.
 
 `data-tabs="si"` hace que se vea la barra inferior; `data-tema="noche"` pone el fondo oscuro.
+El id de la sección y el nombre en `PANTALLAS` deben ser idénticos, o la pantalla sale en blanco.
 
 ## Estado del proyecto
 
@@ -66,5 +78,5 @@ Para navegar basta con un enlace normal: `<a href="#/inicio">`. No hay recargas.
 - [ ] Etapa 4.4 — CRUD de sesiones y frases
 - [ ] Etapa 4.5 — Gráficas con Chart.js
 - [ ] Etapa 4.6 — PWA: manifest, íconos y service worker
-- [ ] Etapa 4.7 — Publicar en GitHub Pages
+- [ ] Etapa 4.7 — Publicar en Vercel
 - [ ] Etapa 5 — Pruebas, documentación y presentación

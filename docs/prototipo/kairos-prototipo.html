@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairós — Prototipo de pantallas</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:#241E1A}
+a{text-decoration:none}
+input,button,textarea{font-family:inherit}
+
+body{background:#FDF8F3;padding:56px 40px 72px}
+h1{font-family:Fraunces,Georgia,serif;font-size:44px;font-weight:600;margin:0 0 6px}
+.sub{font-size:16px;color:#6E635B;margin:0 0 10px}
+.meta{font-size:14px;color:#6E635B;margin:0 0 44px}
+h2{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600;margin:48px 0 24px;
+   padding-bottom:10px;border-bottom:1px solid #E7DACC}
+.row{display:flex;flex-wrap:wrap;gap:40px}
+@media print{body{padding:20px} h2{page-break-before:always} figure{page-break-inside:avoid}}
+</style></head>
+<body>
+<h1>Kairós</h1>
+<p class="sub">Tu momento, en paz.</p>
+<p class="meta">Prototipo de pantallas · Proyecto integrador de Soluciones de Programación Móvil · Eli del Rivero</p>
+
+<h2 style="page-break-before:auto">Antes de competir</h2>
+<div class="row">
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; display: flex; flex-direction: column;">
+
+  <div style="height: 132px; position: relative; overflow: hidden; background: #F6EADF;">
+    <svg width="390" height="132" viewBox="0 0 390 132" fill="none" style="display: block;">
+      <circle cx="195" cy="132" r="72" fill="#E9A178" />
+      <circle cx="195" cy="132" r="104" fill="none" stroke="#E0BFA3" stroke-width="1" />
+      <path d="M0 131.5H390" stroke="#D8C3B0" stroke-width="1" />
+    </svg>
+  </div>
+
+  <div style="flex-grow: 1; padding: 28px 28px 24px 28px; display: flex; flex-direction: column; gap: 22px;">
+
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 42px; font-weight: 600; letter-spacing: -0.5px;">Kairós</h1>
+      <p style="margin: 0; font-size: 15px; color: #6E635B;">Tu momento, en paz.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 7px;">
+      <label for="nombre" style="font-size: 13px; font-weight: 500; color: #6E635B;">¿Cómo te llamas?</label>
+      <input id="nombre" type="text" value="Eli" style="height: 48px; box-sizing: border-box; padding: 0 14px; font-size: 16px; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px;">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 7px;">
+      <label for="deporte" style="font-size: 13px; font-weight: 500; color: #6E635B;">¿Qué deporte practicas?</label>
+      <input id="deporte" type="text" value="Basketball" style="height: 48px; box-sizing: border-box; padding: 0 14px; font-size: 16px; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px;">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 9px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6E635B;">Tipo de deporte</span>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" style="flex-grow: 1; height: 46px; font-size: 15px; font-weight: 500; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">Individual</button>
+        <button type="button" style="flex-grow: 1; height: 46px; font-size: 15px; font-weight: 500; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 12px; cursor: pointer;">De equipo</button>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px;">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px;">
+        <span style="font-size: 15px; font-weight: 500;">Momento de fe</span>
+        <span style="font-size: 13px; color: #6E635B;">Versículo del día y oración en tu rutina</span>
+      </div>
+      <button type="button" role="switch" aria-checked="true" aria-label="Activar momento de fe" style="width: 52px; height: 30px; padding: 3px; background: #B4512B; border: none; border-radius: 15px; cursor: pointer; display: flex; justify-content: flex-end; align-items: center;">
+        <span style="width: 24px; height: 24px; background: #FFFFFF; border-radius: 12px; display: block;"></span>
+      </button>
+    </div>
+
+    <div style="flex-grow: 1;"></div>
+
+    <a href="Inicio.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border-radius: 14px;">Comenzar</a>
+    <p style="margin: 0; text-align: center; font-size: 12px; color: #6E635B;">Tus datos se guardan solo en este dispositivo.</p>
+
+  </div>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">1 · Perfil</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; display: flex; flex-direction: column;">
+
+  <div style="flex-grow: 1; padding: 52px 28px 20px 28px; display: flex; flex-direction: column; gap: 20px;">
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 13px; color: #6E635B;">Lunes 21 de septiembre</span>
+        <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 28px; font-weight: 600;">Buenas tardes, Eli</h1>
+      </div>
+      <span style="width: 44px; height: 44px; border-radius: 22px; background: #F1E2D5; color: #B4512B; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center;">E</span>
+    </div>
+
+    <div style="padding: 18px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 16px; display: flex; flex-direction: column; gap: 8px;">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B4512B;">Frase del día</span>
+      <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 19px; line-height: 1.4;">Todo lo puedo en Cristo que me fortalece.</p>
+      <span style="font-size: 13px; color: #6E635B;">Filipenses 4:13</span>
+    </div>
+
+    <a href="CheckIn.dc.html" style="padding: 22px; background: #B4512B; border-radius: 18px; display: flex; align-items: center; gap: 14px;">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 20px; font-weight: 700; color: #FFFFFF;">Voy a competir</span>
+        <span style="font-size: 13px; color: #F5D9C9;">Check-in y rutina · 4 minutos</span>
+      </div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+    </a>
+
+    <a href="Reflexion.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 500; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px;">Ya competí, quiero reflexionar</a>
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6E635B;">Tu semana</span>
+      <div style="display: flex; gap: 10px;">
+        <div style="flex-grow: 1; padding: 14px 12px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; flex-direction: column; gap: 3px;">
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 600;">4</span>
+          <span style="font-size: 12px; color: #6E635B;">sesiones</span>
+        </div>
+        <div style="flex-grow: 1; padding: 14px 12px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; flex-direction: column; gap: 3px;">
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 600;">3.8</span>
+          <span style="font-size: 12px; color: #6E635B;">confianza</span>
+        </div>
+        <div style="flex-grow: 1; padding: 14px 12px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; flex-direction: column; gap: 3px;">
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 600;">2.4</span>
+          <span style="font-size: 12px; color: #6E635B;">ansiedad</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex-grow: 1;"></div>
+  </div>
+
+  <nav style="height: 78px; box-sizing: border-box; padding: 10px 18px 18px 18px; border-top: 1px solid #EADCCE; background: #FDF8F3; display: flex; align-items: center;">
+    <a href="Inicio.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #B4512B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 3.4l9 6.8V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+      Inicio
+    </a>
+    <a href="Historial.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      Historial
+    </a>
+    <a href="Estadisticas.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M7 21v-7M12 21V6M17 21v-11" /></svg>
+      Progreso
+    </a>
+    <a href="Frases.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z" /></svg>
+      Frases
+    </a>
+  </nav>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">2 · Inicio</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; padding: 52px 28px 28px 28px; display: flex; flex-direction: column; gap: 22px;">
+
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <a href="Inicio.dc.html" aria-label="Volver al inicio" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #241E1A;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </a>
+    <span style="font-size: 13px; color: #6E635B;">Paso 1 de 2</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 5px;">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">¿Cómo llegas hoy?</h1>
+    <p style="margin: 0; font-size: 14px; color: #6E635B;">Responde rápido, sin pensarlo mucho.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 9px;">
+    <div style="display: flex; align-items: baseline;">
+      <span style="flex-grow: 1; font-size: 15px; font-weight: 500;">Ansiedad</span>
+      <span style="font-size: 12px; color: #6E635B;">Tranquilo → Muy nervioso</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">1</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 12px; cursor: pointer;">2</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">3</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">4</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">5</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 9px;">
+    <div style="display: flex; align-items: baseline;">
+      <span style="flex-grow: 1; font-size: 15px; font-weight: 500;">Energía</span>
+      <span style="font-size: 12px; color: #6E635B;">Agotado → Con todo</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">1</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">2</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">3</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 12px; cursor: pointer;">4</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">5</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 9px;">
+    <div style="display: flex; align-items: baseline;">
+      <span style="flex-grow: 1; font-size: 15px; font-weight: 500;">Confianza</span>
+      <span style="font-size: 12px; color: #6E635B;">Dudo → Seguro</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">1</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">2</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">3</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 12px; cursor: pointer;">4</button>
+      <button type="button" style="flex-grow: 1; height: 48px; font-size: 16px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">5</button>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px;">
+    <span style="flex-grow: 1; font-size: 15px; font-weight: 500;">Horas de sueño</span>
+    <button type="button" aria-label="Menos horas" style="width: 44px; height: 44px; font-size: 20px; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">−</button>
+    <span style="min-width: 44px; text-align: center; font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600;">7.5</span>
+    <button type="button" aria-label="Más horas" style="width: 44px; height: 44px; font-size: 20px; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">+</button>
+  </div>
+
+  <div style="flex-grow: 1;"></div>
+
+  <a href="Rutina.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border-radius: 14px;">Continuar a mi rutina</a>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">3 · Check-in previo</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #33293F; color: #F6EFE8; padding: 52px 28px 28px 28px; display: flex; flex-direction: column; gap: 20px;">
+
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <a href="CheckIn.dc.html" aria-label="Volver al check-in" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #F6EFE8;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </a>
+    <span style="font-size: 13px; color: #C9BBD1;">Paso 2 de 2 · 4 min</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">Respira</h1>
+    <p style="margin: 0; font-size: 14px; color: #C9BBD1;">Inhala 4 · Sostén 4 · Exhala 6</p>
+  </div>
+
+  <div style="display: flex; justify-content: center; padding: 6px 0;">
+    <svg width="230" height="230" viewBox="0 0 230 230" fill="none">
+      <circle cx="115" cy="115" r="112" stroke="#4A3D59" stroke-width="1" />
+      <circle cx="115" cy="115" r="92" stroke="#5B4A6B" stroke-width="1" />
+      <circle cx="115" cy="115" r="72" fill="#E9A178" opacity="0.18" />
+      <circle cx="115" cy="115" r="72" stroke="#E9A178" stroke-width="2" stroke-dasharray="340 113" stroke-linecap="round" transform="rotate(-90 115 115)" />
+      <text x="115" y="108" text-anchor="middle" fill="#F6EFE8" font-family="Fraunces, Georgia, serif" font-size="30" font-weight="600">Inhala</text>
+      <text x="115" y="140" text-anchor="middle" fill="#C9BBD1" font-family="DM Sans, sans-serif" font-size="16">4 segundos</text>
+    </svg>
+  </div>
+
+  <div style="padding: 18px; background: #3D3149; border: 1px solid #4E415C; border-radius: 16px; display: flex; flex-direction: column; gap: 8px;">
+    <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #F0C3A2;">Tu frase de enfoque</span>
+    <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 20px; line-height: 1.35;">Juego con calma, no con miedo.</p>
+  </div>
+
+  <div style="padding: 18px; background: #3D3149; border: 1px solid #4E415C; border-radius: 16px; display: flex; align-items: center; gap: 14px;">
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px;">
+      <span style="font-size: 15px; font-weight: 500;">Momento de oración</span>
+      <span style="font-size: 13px; color: #C9BBD1;">30 segundos en silencio</span>
+    </div>
+    <button type="button" style="height: 44px; padding: 0 18px; font-family: inherit; font-size: 14px; font-weight: 500; color: #33293F; background: #F0C3A2; border: none; border-radius: 12px; cursor: pointer;">Iniciar</button>
+  </div>
+
+  <div style="flex-grow: 1;"></div>
+
+  <a href="Inicio.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #33293F; background: #F6EFE8; border-radius: 14px;">Estoy listo</a>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">4 · Rutina pre-competencia</figcaption>
+  </figure></div>
+
+<h2>Después de competir y CRUD</h2>
+<div class="row">
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; padding: 52px 28px 28px 28px; display: flex; flex-direction: column; gap: 18px;">
+
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <a href="Inicio.dc.html" aria-label="Volver al inicio" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #241E1A;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </a>
+    <span style="font-size: 13px; color: #6E635B;">Hoy · Basketball</span>
+  </div>
+
+  <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">Después de competir</h1>
+
+  <div style="display: flex; flex-direction: column; gap: 7px;">
+    <label for="bien" style="font-size: 14px; font-weight: 500;">¿Qué salió bien?</label>
+    <textarea id="bien" rows="2" style="box-sizing: border-box; padding: 12px 14px; font-size: 15px; line-height: 1.4; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; resize: none;">Mantuve la calma en los últimos minutos.</textarea>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 7px;">
+    <label for="mejorar" style="font-size: 14px; font-weight: 500;">¿Qué puedo mejorar?</label>
+    <textarea id="mejorar" rows="2" placeholder="Escribe una sola cosa" style="box-sizing: border-box; padding: 12px 14px; font-size: 15px; line-height: 1.4; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; resize: none;"></textarea>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 9px;">
+    <span style="font-size: 14px; font-weight: 500;">¿Cómo me sentí?</span>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex-grow: 1; height: 46px; font-size: 13px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">Mal</button>
+      <button type="button" style="flex-grow: 1; height: 46px; font-size: 13px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">Bajo</button>
+      <button type="button" style="flex-grow: 1; height: 46px; font-size: 13px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">Neutral</button>
+      <button type="button" style="flex-grow: 1; height: 46px; font-size: 13px; font-weight: 700; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 12px; cursor: pointer;">Bien</button>
+      <button type="button" style="flex-grow: 1; height: 46px; font-size: 13px; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">Pleno</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 9px;">
+    <div style="display: flex; align-items: baseline;">
+      <span style="flex-grow: 1; font-size: 14px; font-weight: 500;">Mi rendimiento</span>
+      <span style="font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; color: #B4512B;">8 / 10</span>
+    </div>
+    <div style="height: 10px; background: #EFE2D5; border-radius: 5px; display: flex;">
+      <div style="width: 80%; background: #B4512B; border-radius: 5px;"></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 7px;">
+    <label for="metrica" style="font-size: 14px; font-weight: 500;">Mi métrica del día</label>
+    <input id="metrica" type="text" placeholder="Ej. 18 puntos, 5 rebotes" style="height: 48px; box-sizing: border-box; padding: 0 14px; font-size: 15px; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px;">
+  </div>
+
+  <div style="flex-grow: 1;"></div>
+
+  <a href="Historial.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #FFFFFF; background: #B4512B; border-radius: 14px;">Guardar sesión</a>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">5 · Reflexión (Create)</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; display: flex; flex-direction: column;">
+
+  <div style="flex-grow: 1; padding: 52px 28px 12px 28px; display: flex; flex-direction: column; gap: 16px;">
+
+    <div style="display: flex; align-items: baseline; gap: 10px;">
+      <h1 style="margin: 0; flex-grow: 1; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">Historial</h1>
+      <span style="font-size: 13px; color: #6E635B;">12 sesiones</span>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">Hoy · Partido</span>
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; color: #B4512B;">8/10</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.4; color: #4A423C;">Mantuve la calma en los últimos minutos.</p>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Confianza 4</span>
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Ansiedad 2</span>
+        <div style="flex-grow: 1;"></div>
+        <button type="button" aria-label="Editar sesión de hoy" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+        </button>
+        <button type="button" aria-label="Eliminar sesión de hoy" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">18 sep · Entrenamiento</span>
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; color: #B4512B;">6/10</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.4; color: #4A423C;">Me frustré después de fallar dos tiros seguidos.</p>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Confianza 2</span>
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Ansiedad 4</span>
+        <div style="flex-grow: 1;"></div>
+        <button type="button" aria-label="Editar sesión del 18 de septiembre" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+        </button>
+        <button type="button" aria-label="Eliminar sesión del 18 de septiembre" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">14 sep · Partido</span>
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; color: #B4512B;">9/10</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.4; color: #4A423C;">Dormí bien y se notó desde el calentamiento.</p>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Confianza 5</span>
+        <span style="padding: 5px 10px; font-size: 12px; color: #4A423C; background: #F6EADF; border-radius: 8px;">Ansiedad 1</span>
+        <div style="flex-grow: 1;"></div>
+        <button type="button" aria-label="Editar sesión del 14 de septiembre" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+        </button>
+        <button type="button" aria-label="Eliminar sesión del 14 de septiembre" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="flex-grow: 1;"></div>
+  </div>
+
+  <nav style="height: 78px; box-sizing: border-box; padding: 10px 18px 18px 18px; border-top: 1px solid #EADCCE; background: #FDF8F3; display: flex; align-items: center;">
+    <a href="Inicio.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 3.4l9 6.8V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+      Inicio
+    </a>
+    <a href="Historial.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #B4512B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      Historial
+    </a>
+    <a href="Estadisticas.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M7 21v-7M12 21V6M17 21v-11" /></svg>
+      Progreso
+    </a>
+    <a href="Frases.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z" /></svg>
+      Frases
+    </a>
+  </nav>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">6 · Historial (Read/Update/Delete)</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; display: flex; flex-direction: column;">
+
+  <div style="flex-grow: 1; padding: 52px 28px 12px 28px; display: flex; flex-direction: column; gap: 18px;">
+
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">Tu progreso</h1>
+
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex-grow: 1; height: 40px; font-size: 14px; font-weight: 500; color: #FFFFFF; background: #B4512B; border: 1px solid #B4512B; border-radius: 10px; cursor: pointer;">6 semanas</button>
+      <button type="button" style="flex-grow: 1; height: 40px; font-size: 14px; font-weight: 500; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 10px; cursor: pointer;">3 meses</button>
+      <button type="button" style="flex-grow: 1; height: 40px; font-size: 14px; font-weight: 500; color: #6E635B; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 10px; cursor: pointer;">Todo</button>
+    </div>
+
+    <div style="padding: 18px 16px 14px 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 16px; display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 14px; font-weight: 500;">Confianza y rendimiento por semana</span>
+
+      <div style="height: 170px; display: flex; align-items: flex-end; justify-content: space-between;">
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 82px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 94px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 95px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 102px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 105px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 109px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 102px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 105px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 122px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 128px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px;">
+          <div style="width: 18px; height: 129px; background: #B4512B; border-radius: 5px 5px 0 0;"></div>
+          <div style="width: 18px; height: 136px; background: #7C8B9E; border-radius: 5px 5px 0 0;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; border-top: 1px solid #EFE2D5; padding-top: 8px;">
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S1</span>
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S2</span>
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S3</span>
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S4</span>
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S5</span>
+        <span style="width: 44px; text-align: center; font-size: 11px; color: #6E635B;">S6</span>
+      </div>
+
+      <div style="display: flex; gap: 18px;">
+        <span style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #4A423C;">
+          <span style="width: 11px; height: 11px; background: #B4512B; border-radius: 3px;"></span>
+          Confianza (1–5)
+        </span>
+        <span style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #4A423C;">
+          <span style="width: 11px; height: 11px; background: #7C8B9E; border-radius: 3px;"></span>
+          Rendimiento (1–10)
+        </span>
+      </div>
+    </div>
+
+    <div style="padding: 18px; background: #F6EADF; border: 1px solid #E7D3C0; border-radius: 16px; display: flex; flex-direction: column; gap: 7px;">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #B4512B;">Lo que noté</span>
+      <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #3A332D;">Cuando duermes más de 7 horas, tu confianza sube 1.2 puntos en promedio.</p>
+    </div>
+
+    <div style="flex-grow: 1;"></div>
+  </div>
+
+  <nav style="height: 78px; box-sizing: border-box; padding: 10px 18px 18px 18px; border-top: 1px solid #EADCCE; background: #FDF8F3; display: flex; align-items: center;">
+    <a href="Inicio.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 3.4l9 6.8V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+      Inicio
+    </a>
+    <a href="Historial.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      Historial
+    </a>
+    <a href="Estadisticas.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #B4512B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M7 21v-7M12 21V6M17 21v-11" /></svg>
+      Progreso
+    </a>
+    <a href="Frases.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z" /></svg>
+      Frases
+    </a>
+  </nav>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">7 · Progreso</figcaption>
+  </figure>
+  <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:center">
+    <div style="width:390px;height:844px;overflow:hidden;border:1px solid #E2D3C3;border-radius:28px;box-shadow:0 2px 14px rgba(60,40,25,.07)"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FDF8F3; display: flex; flex-direction: column;">
+
+  <div style="flex-grow: 1; padding: 52px 28px 12px 28px; display: flex; flex-direction: column; gap: 16px;">
+
+    <div style="display: flex; flex-direction: column; gap: 5px;">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600;">Frases de enfoque</h1>
+      <p style="margin: 0; font-size: 14px; color: #6E635B;">Aparecen en tu rutina antes de competir.</p>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <label for="nueva" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Nueva frase</label>
+      <input id="nueva" type="text" placeholder="Escribe una frase nueva" style="flex-grow: 1; height: 50px; box-sizing: border-box; padding: 0 14px; font-size: 15px; color: #241E1A; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 12px;">
+      <button type="button" aria-label="Agregar frase" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #B4512B; border: none; border-radius: 12px; cursor: pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; align-items: center; gap: 10px;">
+      <p style="margin: 0; flex-grow: 1; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.35;">Juego con calma, no con miedo.</p>
+      <button type="button" aria-label="Editar esta frase" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+      </button>
+      <button type="button" aria-label="Eliminar esta frase" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+      </button>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; align-items: center; gap: 10px;">
+      <p style="margin: 0; flex-grow: 1; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.35;">Un error no define el partido.</p>
+      <button type="button" aria-label="Editar la frase sobre los errores" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+      </button>
+      <button type="button" aria-label="Eliminar la frase sobre los errores" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+      </button>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; align-items: center; gap: 10px;">
+      <p style="margin: 0; flex-grow: 1; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.35;">Esfuérzate y sé valiente.</p>
+      <button type="button" aria-label="Editar la frase sobre ser valiente" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+      </button>
+      <button type="button" aria-label="Eliminar la frase sobre ser valiente" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+      </button>
+    </div>
+
+    <div style="padding: 16px; background: #FFFFFF; border: 1px solid #E7DACC; border-radius: 14px; display: flex; align-items: center; gap: 10px;">
+      <p style="margin: 0; flex-grow: 1; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.35;">Mi trabajo es el siguiente tiro.</p>
+      <button type="button" aria-label="Editar la frase sobre el siguiente tiro" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z" /></svg>
+      </button>
+      <button type="button" aria-label="Eliminar la frase sobre el siguiente tiro" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6E635B; background: #FAF3EC; border: 1px solid #E7DACC; border-radius: 12px; cursor: pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13" /></svg>
+      </button>
+    </div>
+
+    <div style="flex-grow: 1;"></div>
+  </div>
+
+  <nav style="height: 78px; box-sizing: border-box; padding: 10px 18px 18px 18px; border-top: 1px solid #EADCCE; background: #FDF8F3; display: flex; align-items: center;">
+    <a href="Inicio.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 3.4l9 6.8V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+      Inicio
+    </a>
+    <a href="Historial.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      Historial
+    </a>
+    <a href="Estadisticas.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6E635B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M7 21v-7M12 21V6M17 21v-11" /></svg>
+      Progreso
+    </a>
+    <a href="Frases.dc.html" style="flex-grow: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #B4512B; font-size: 11px; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z" /></svg>
+      Frases
+    </a>
+  </nav>
+</div></div>
+    <figcaption style="font-size:14px;font-weight:500;color:#4A423C">8 · Frases (CRUD completo)</figcaption>
+  </figure></div>
+</body></html>
