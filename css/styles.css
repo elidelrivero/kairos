@@ -383,3 +383,28 @@ p { margin: 0; }
   box-shadow: 0 4px 16px rgba(36, 30, 26, .22);
 }
 .aviso[hidden] { display: none; }
+
+/* ---------- 9. GRÁFICAS (etapa 4.5) ---------- */
+
+/* Contenedor que conserva la separación entre tarjetas */
+.apilado { display: flex; flex-direction: column; gap: var(--espacio); }
+.apilado[hidden] { display: none; }
+
+/* El canvas necesita una altura fija: Chart.js la usa para dibujar */
+.grafica { position: relative; height: 200px; margin-top: 6px; }
+
+/* Tabla de datos, para quien prefiere los números */
+.tabla-envoltura { overflow-x: auto; }
+.tabla {
+  width: 100%; border-collapse: collapse;
+  background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: var(--radio);
+  overflow: hidden;
+}
+.tabla th, .tabla td {
+  padding: 9px 10px; text-align: left; font-size: 13px;
+  border-bottom: 1px solid var(--linea);
+}
+.tabla th      { background: var(--acento-suave); font-weight: 700; }
+.tabla tr:last-child td { border-bottom: 0; }
+.tabla td      { color: #4A423C; }
