@@ -1,5 +1,6 @@
 /* ============================================================
    KAIRÓS — hoja de estilos
+   0. Tipografías (alojadas en el propio proyecto)
    1. Variables (los colores y medidas de toda la app)
    2. Base
    3. Estructura de pantallas
@@ -8,6 +9,26 @@
    6. Barra de navegación
    7. Tema noche (pantalla de rutina)
    ============================================================ */
+
+
+/* ---------- 0. TIPOGRAFÍAS ---------- */
+/* Son fuentes variables: un solo archivo cubre todos los grosores. */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fuentes/fraunces-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../fuentes/dm-sans-variable.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ---------- 1. VARIABLES ---------- */
 :root {

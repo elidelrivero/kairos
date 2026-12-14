@@ -4,7 +4,7 @@
    Etapa 4.3 y 4.4: base de datos local y CRUD.
 
    Todo vive en una sola página (index.html); lo que cambia es
-   qué <section class="screen"> está visible. A eso se le llama
+   qué <section class="screen"> está visible.
    SPA (Single Page Application).
 
    Los datos se guardan con las funciones de db.js, que envuelve
@@ -621,7 +621,63 @@ function activarRangoRendimiento() {
 }
 
 /* ============================================================
-   11. ARRANQUE
+   11. PWA — instalación y uso sin conexión (etapa 4.6)
+   ============================================================ */
+
+/**
+ * Registra el service worker, que es el que guarda los archivos
+ * de la app para que funcione sin internet.
+ */
+function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js')
+      .then(function (registro) {
+        console.log('Service worker listo. Alcance:', registro.scope);
+      })
+      .catch(function (error) {
+        console.warn('No se pudo registrar el service worker:', error);
+      });
+  });
+}
+
+/**
+ * El navegador avisa cuando la app se puede instalar. Guardamos ese
+ * aviso y mostramos nuestro propio botón, en vez del que trae el
+ * navegador, que pasa desapercibido.
+ */
+function activarBotonInstalar() {
+  const boton = document.getElementById('btn-instalar');
+  if (!boton) return;
+
+  let invitacion = null;
+
+  window.addEventListener('beforeinstallprompt', function (evento) {
+    evento.preventDefault();   // evitamos el aviso automático
+    invitacion = evento;
+    boton.hidden = false;
+  });
+
+  boton.addEventListener('click', function () {
+    if (!invitacion) return;
+    invitacion.prompt();
+    invitacion.userChoice.then(function (resultado) {
+      if (resultado.outcome === 'accepted') avisar('¡Kairós quedó instalada!');
+      invitacion = null;
+      boton.hidden = true;
+    });
+  });
+
+  // Si ya está instalada, el botón sobra.
+  window.addEventListener('appinstalled', function () {
+    boton.hidden = true;
+    avisar('¡Kairós quedó instalada!');
+  });
+}
+
+/* ============================================================
+   12. ARRANQUE
    ============================================================ */
 
 function iniciar() {
@@ -631,6 +687,8 @@ function iniciar() {
   activarFrases();
   activarContadorSueno();
   activarRangoRendimiento();
+  activarBotonInstalar();
+  registrarServiceWorker();
 
   // Sembramos las frases de ejemplo y decidimos dónde abrir la app:
   // si ya hay perfil, directo al inicio; si no, en la pantalla de perfil.
