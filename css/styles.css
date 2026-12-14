@@ -335,3 +335,51 @@ p { margin: 0; }
 .screen--noche .texto-apagado { color: var(--noche-apagado); }
 .screen--noche .etiqueta      { color: #F0C3A2; }
 .tarjeta--noche { background: var(--noche-sup); border-color: var(--noche-linea); }
+
+/* ---------- 8. REGISTROS GUARDADOS (etapa 4.3 y 4.4) ---------- */
+
+/* Tarjeta de una sesión en el historial */
+.registro { gap: 12px; }
+.registro__cabecera { display: flex; align-items: baseline; gap: 10px; }
+.registro__titulo   { flex-grow: 1; font-size: 15px; font-weight: 700; }
+.registro__nota     { font-size: 14px; line-height: 1.4; color: #4A423C; }
+.puntaje {
+  font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--acento);
+}
+
+/* Etiquetas y botones del pie de la tarjeta */
+.chips    { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip     { padding: 5px 10px; font-size: 12px; color: #4A423C;
+            background: var(--acento-suave); border-radius: 8px; }
+.acciones { display: flex; gap: 8px; margin-left: auto; }
+
+/* Una frase de enfoque en su lista */
+.frase-item         { flex-direction: row; align-items: center; gap: 10px; }
+.frase-item__texto  { flex-grow: 1; margin: 0;
+                      font-family: var(--display); font-size: 17px; line-height: 1.35; }
+
+/* Edición en el mismo lugar, sin ventanas emergentes */
+.editor        { display: flex; gap: 8px; width: 100%; }
+.editor .input { flex-grow: 1; }
+
+/* Confirmación antes de borrar */
+.confirmar        { display: flex; align-items: center; gap: 8px;
+                    width: 100%; flex-wrap: wrap; }
+.confirmar > span { flex-grow: 1; font-size: 14px; color: var(--apagado); }
+
+.btn--mini    { min-height: 40px; padding: 0 14px;
+                font-size: 14px; font-weight: 500; border-radius: 10px; }
+.btn--peligro { background: #B4322B; color: #FFFFFF; }
+.btn--peligro:hover { background: #932620; }
+
+/* Mensaje breve en la parte baja */
+.aviso {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 50;
+  max-width: min(90vw, 420px);
+  padding: 12px 18px;
+  font-size: 14px;
+  background: var(--tinta); color: var(--bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(36, 30, 26, .22);
+}
+.aviso[hidden] { display: none; }

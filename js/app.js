@@ -1,14 +1,21 @@
 /* ============================================================
    KAIRÓS — app.js
-   Etapa 1 y 2: estructura y navegación entre pantallas.
+   Etapa 4.1 y 4.2: estructura y navegación.
+   Etapa 4.3 y 4.4: base de datos local y CRUD.
+
    Todo vive en una sola página (index.html); lo que cambia es
    qué <section class="screen"> está visible. A eso se le llama
-   SPA (Single Page Application) y es lo que hace que la app se
-   sienta rápida, como una app nativa.
+   SPA (Single Page Application).
+
+   Los datos se guardan con las funciones de db.js, que envuelve
+   IndexedDB. Aquí solo pedimos: DB.crear, DB.listar, DB.actualizar
+   y DB.eliminar.
    ============================================================ */
 
-/* ---------- 1. Las pantallas que existen ---------- */
-// El id de cada <section class="screen"> en index.html.
+/* ============================================================
+   1. EL ENRUTADOR
+   ============================================================ */
+
 const PANTALLAS = [
   'perfil', 'inicio', 'checkin', 'rutina',
   'reflexion', 'historial', 'progreso', 'frases'
@@ -16,20 +23,21 @@ const PANTALLAS = [
 
 const PANTALLA_INICIAL = 'perfil';
 
-/* ---------- 2. El enrutador ---------- */
-/**
- * Lee la dirección actual (#/inicio) y devuelve el id de la pantalla.
- * Si la dirección no existe, regresa la pantalla inicial.
- */
+// Qué hay que repintar al entrar a cada pantalla.
+// Se llena más abajo, cuando esas funciones ya existen.
+const AL_MOSTRAR = {};
+
+/** Lee la dirección actual (#/inicio) y devuelve el id de la pantalla. */
 function rutaActual() {
   const id = window.location.hash.replace(/^#\/?/, '');
   return PANTALLAS.includes(id) ? id : PANTALLA_INICIAL;
 }
 
-/**
- * Muestra una pantalla y esconde las demás.
- */
+/** Muestra una pantalla y esconde las demás. */
 function mostrarPantalla(id) {
+  // Si salimos de la reflexión, dejamos de estar editando una sesión.
+  if (id !== 'reflexion') sesionEditando = null;
+
   const pantallas = document.querySelectorAll('.screen');
   let activa = null;
 
@@ -39,7 +47,10 @@ function mostrarPantalla(id) {
     if (esta) activa = pantalla;
   });
 
-  if (!activa) return;
+  if (!activa) {
+    console.warn('No existe la pantalla:', id);
+    return;
+  }
 
   // Tema claro u oscuro según la pantalla (la rutina es oscura).
   document.body.dataset.tema = activa.dataset.tema || 'claro';
@@ -60,19 +71,514 @@ function mostrarPantalla(id) {
     }
   });
 
-  // Detalles de cortesía: subir el scroll y cambiar el título de la pestaña.
   window.scrollTo(0, 0);
   document.title = 'Kairós · ' + (activa.dataset.titulo || '');
+
+  // Traer de la base lo que esta pantalla necesita mostrar.
+  if (AL_MOSTRAR[id]) AL_MOSTRAR[id]();
 }
 
-// Cada vez que cambia la dirección (#/algo), cambiamos de pantalla.
 window.addEventListener('hashchange', function () {
   mostrarPantalla(rutaActual());
 });
 
-/* ---------- 3. Detalles de la interfaz ---------- */
+function irA(pantalla) {
+  window.location.hash = '#/' + pantalla;
+}
 
-/** Fecha de hoy en la pantalla de inicio: "Lunes 21 de septiembre". */
+/* ============================================================
+   2. UTILIDADES
+   ============================================================ */
+
+/** Crea un elemento con su clase y su texto, sin riesgo de inyección. */
+function nodo(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto !== undefined && texto !== null) elemento.textContent = texto;
+  return elemento;
+}
+
+const ICONOS = {
+  editar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16z"/></svg>',
+  borrar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13"/></svg>'
+};
+
+/** Botón redondo con un ícono. */
+function botonIcono(icono, etiqueta, alPulsar) {
+  const boton = nodo('button', 'icono-btn');
+  boton.type = 'button';
+  boton.setAttribute('aria-label', etiqueta);
+  boton.innerHTML = ICONOS[icono];
+  boton.addEventListener('click', alPulsar);
+  return boton;
+}
+
+/** Mensaje breve en la parte baja de la pantalla. */
+let avisoTemporizador = null;
+function avisar(mensaje) {
+  const aviso = document.getElementById('aviso');
+  if (!aviso) return;
+  aviso.textContent = mensaje;
+  aviso.hidden = false;
+  clearTimeout(avisoTemporizador);
+  avisoTemporizador = setTimeout(function () { aviso.hidden = true; }, 2600);
+}
+
+/** "Hoy", "Ayer" o "14 de dic". */
+function formatearFecha(iso) {
+  const fecha = new Date(iso);
+  const hoy = new Date();
+  const ayer = new Date();
+  ayer.setDate(hoy.getDate() - 1);
+
+  const mismoDia = function (a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+  };
+
+  if (mismoDia(fecha, hoy)) return 'Hoy';
+  if (mismoDia(fecha, ayer)) return 'Ayer';
+  return fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+}
+
+/** Lee el valor marcado de un grupo de radios. */
+function valorRadio(formulario, nombre) {
+  const marcado = formulario.querySelector('input[name="' + nombre + '"]:checked');
+  return marcado ? Number(marcado.value) : null;
+}
+
+/** Marca un radio por su valor. */
+function marcarRadio(formulario, nombre, valor) {
+  const radio = formulario.querySelector(
+    'input[name="' + nombre + '"][value="' + valor + '"]'
+  );
+  if (radio) radio.checked = true;
+}
+
+/** Promedio de una lista de números, redondeado a un decimal. */
+function promedio(numeros) {
+  const validos = numeros.filter(function (n) { return typeof n === 'number'; });
+  if (validos.length === 0) return null;
+  const suma = validos.reduce(function (a, b) { return a + b; }, 0);
+  return Math.round((suma / validos.length) * 10) / 10;
+}
+
+/* ============================================================
+   3. PERFIL
+   ============================================================ */
+
+function activarPerfil() {
+  const formulario = document.getElementById('form-perfil');
+  if (!formulario) return;
+
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    const perfil = {
+      nombre: formulario.nombre.value.trim(),
+      deporte: formulario.deporte.value.trim(),
+      tipo: valorRadioTexto(formulario, 'tipo'),
+      fe: formulario.fe.checked
+    };
+
+    DB.guardarPerfil(perfil)
+      .then(function () { irA('inicio'); })
+      .catch(function (error) {
+        console.error(error);
+        avisar('No se pudo guardar tu perfil.');
+      });
+  });
+}
+
+/** Como valorRadio, pero para valores de texto. */
+function valorRadioTexto(formulario, nombre) {
+  const marcado = formulario.querySelector('input[name="' + nombre + '"]:checked');
+  return marcado ? marcado.value : null;
+}
+
+/* ============================================================
+   4. CHECK-IN PREVIO — CREATE de una sesión
+   ============================================================ */
+
+// Guardamos el id de la sesión que está en curso, para completarla
+// después en la pantalla de reflexión.
+const CLAVE_EN_CURSO = 'kairos.sesionEnCurso';
+
+function activarCheckin() {
+  const formulario = document.getElementById('form-checkin');
+  if (!formulario) return;
+
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    const sesion = {
+      fecha: new Date().toISOString(),
+      tipo: 'Competencia',
+      ansiedad: valorRadio(formulario, 'ansiedad'),
+      energia: valorRadio(formulario, 'energia'),
+      confianza: valorRadio(formulario, 'confianza'),
+      sueno: parseFloat(document.getElementById('checkin-sueno').textContent),
+      completa: false
+    };
+
+    DB.crear('sesiones', sesion)
+      .then(function (id) {
+        localStorage.setItem(CLAVE_EN_CURSO, id);
+        irA('rutina');
+      })
+      .catch(function (error) {
+        console.error(error);
+        avisar('No se pudo guardar tu check-in.');
+      });
+  });
+}
+
+/* ============================================================
+   5. REFLEXIÓN — completa la sesión (UPDATE) o crea una nueva
+   ============================================================ */
+
+let sesionEditando = null; // id cuando venimos a editar desde el historial
+
+function activarReflexion() {
+  const formulario = document.getElementById('form-reflexion');
+  if (!formulario) return;
+
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    const datos = {
+      bien: formulario.bien.value.trim(),
+      mejorar: formulario.mejorar.value.trim(),
+      animo: valorRadio(formulario, 'animo'),
+      rendimiento: Number(formulario.rendimiento.value),
+      metrica: formulario.metrica.value.trim(),
+      completa: true
+    };
+
+    // ¿Qué sesión estamos guardando?
+    // a) una que estamos editando desde el historial
+    // b) la que acabamos de crear en el check-in
+    // c) ninguna: el usuario entró directo a reflexionar
+    const enCurso = localStorage.getItem(CLAVE_EN_CURSO);
+    const id = sesionEditando || (enCurso ? Number(enCurso) : null);
+
+    const guardado = id
+      ? DB.obtener('sesiones', id).then(function (sesion) {
+          if (!sesion) return DB.crear('sesiones', nuevaSesionSuelta(datos));
+          return DB.actualizar('sesiones', Object.assign(sesion, datos));
+        })
+      : DB.crear('sesiones', nuevaSesionSuelta(datos));
+
+    guardado
+      .then(function () {
+        localStorage.removeItem(CLAVE_EN_CURSO);
+        avisar(sesionEditando ? 'Sesión actualizada.' : 'Sesión guardada.');
+        sesionEditando = null;
+        irA('historial');
+      })
+      .catch(function (error) {
+        console.error(error);
+        avisar('No se pudo guardar la sesión.');
+      });
+  });
+}
+
+/** Una sesión registrada sin haber pasado por el check-in. */
+function nuevaSesionSuelta(datos) {
+  return Object.assign({
+    fecha: new Date().toISOString(),
+    tipo: 'Competencia',
+    ansiedad: null, energia: null, confianza: null, sueno: null
+  }, datos);
+}
+
+/** Deja el formulario de reflexión como nuevo. */
+function limpiarReflexion() {
+  const formulario = document.getElementById('form-reflexion');
+  if (!formulario) return;
+  formulario.reset();
+  document.getElementById('reflexion-valor').textContent =
+    document.getElementById('reflexion-rendimiento').value;
+  document.getElementById('reflexion-titulo').textContent = 'Después de competir';
+  document.getElementById('reflexion-guardar').textContent = 'Guardar sesión';
+}
+
+/** Trae una sesión del historial al formulario para editarla. */
+function editarSesion(id) {
+  DB.obtener('sesiones', id).then(function (sesion) {
+    if (!sesion) return;
+
+    const formulario = document.getElementById('form-reflexion');
+    formulario.bien.value = sesion.bien || '';
+    formulario.mejorar.value = sesion.mejorar || '';
+    formulario.metrica.value = sesion.metrica || '';
+    formulario.rendimiento.value = sesion.rendimiento || 7;
+    document.getElementById('reflexion-valor').textContent = formulario.rendimiento.value;
+    marcarRadio(formulario, 'animo', sesion.animo || 3);
+
+    document.getElementById('reflexion-titulo').textContent = 'Editar sesión';
+    document.getElementById('reflexion-guardar').textContent = 'Guardar cambios';
+
+    sesionEditando = id;
+    irA('reflexion');
+  });
+}
+
+AL_MOSTRAR.reflexion = function () {
+  // Si no venimos a editar, el formulario arranca limpio.
+  if (!sesionEditando) limpiarReflexion();
+};
+
+/* ============================================================
+   6. HISTORIAL — READ, UPDATE y DELETE de sesiones
+   ============================================================ */
+
+function pintarHistorial() {
+  const lista = document.getElementById('lista-sesiones');
+  const vacio = document.getElementById('historial-vacio');
+  const conteo = document.getElementById('historial-conteo');
+  if (!lista) return;
+
+  DB.listarSesiones().then(function (sesiones) {
+    lista.innerHTML = '';
+    vacio.hidden = sesiones.length > 0;
+    conteo.textContent = sesiones.length === 1
+      ? '1 sesión'
+      : sesiones.length + ' sesiones';
+
+    sesiones.forEach(function (sesion) {
+      lista.appendChild(tarjetaSesion(sesion));
+    });
+  });
+}
+
+function tarjetaSesion(sesion) {
+  const item = nodo('li', 'tarjeta registro');
+
+  // Cabecera: fecha, tipo y rendimiento
+  const cabecera = nodo('div', 'registro__cabecera');
+  cabecera.appendChild(
+    nodo('span', 'registro__titulo', formatearFecha(sesion.fecha) + ' · ' + sesion.tipo)
+  );
+  if (sesion.completa && sesion.rendimiento) {
+    cabecera.appendChild(nodo('span', 'puntaje', sesion.rendimiento + '/10'));
+  } else {
+    cabecera.appendChild(nodo('span', 'texto-apagado texto-chico', 'Sin reflexión'));
+  }
+  item.appendChild(cabecera);
+
+  // Nota de la reflexión
+  if (sesion.bien) {
+    item.appendChild(nodo('p', 'registro__nota', sesion.bien));
+  }
+
+  // Etiquetas y acciones
+  const pie = nodo('div', 'chips');
+  if (sesion.confianza) pie.appendChild(nodo('span', 'chip', 'Confianza ' + sesion.confianza));
+  if (sesion.ansiedad) pie.appendChild(nodo('span', 'chip', 'Ansiedad ' + sesion.ansiedad));
+
+  const acciones = nodo('div', 'acciones');
+  acciones.appendChild(botonIcono('editar', 'Editar esta sesión', function () {
+    editarSesion(sesion.id);
+  }));
+  acciones.appendChild(botonIcono('borrar', 'Eliminar esta sesión', function () {
+    pedirConfirmacion(item, '¿Eliminar esta sesión?', function () {
+      DB.eliminar('sesiones', sesion.id).then(function () {
+        avisar('Sesión eliminada.');
+        pintarHistorial();
+      });
+    });
+  }));
+  pie.appendChild(acciones);
+  item.appendChild(pie);
+
+  return item;
+}
+
+/**
+ * Sustituye el contenido de una tarjeta por una pregunta de confirmación.
+ * Así evitamos las ventanas del navegador, que se ven feas y bloquean.
+ */
+function pedirConfirmacion(contenedor, pregunta, alConfirmar) {
+  const original = contenedor.innerHTML;
+  contenedor.innerHTML = '';
+
+  const fila = nodo('div', 'confirmar');
+  fila.appendChild(nodo('span', null, pregunta));
+
+  const cancelar = nodo('button', 'btn btn--mini btn--suave', 'Cancelar');
+  cancelar.type = 'button';
+  cancelar.addEventListener('click', function () { contenedor.innerHTML = original; });
+
+  const eliminar = nodo('button', 'btn btn--mini btn--peligro', 'Eliminar');
+  eliminar.type = 'button';
+  eliminar.addEventListener('click', alConfirmar);
+
+  fila.appendChild(cancelar);
+  fila.appendChild(eliminar);
+  contenedor.appendChild(fila);
+}
+
+AL_MOSTRAR.historial = pintarHistorial;
+
+/* ============================================================
+   7. FRASES DE ENFOQUE — el CRUD completo
+   ============================================================ */
+
+function activarFrases() {
+  const formulario = document.getElementById('form-frase');
+  if (!formulario) return;
+
+  // CREATE
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    const texto = formulario.texto.value.trim();
+    if (!texto) return;
+
+    DB.crear('frases', {
+      texto: texto,
+      creada: new Date().toISOString(),
+      favorita: false
+    }).then(function () {
+      formulario.reset();
+      avisar('Frase agregada.');
+      pintarFrases();
+    });
+  });
+}
+
+// READ
+function pintarFrases() {
+  const lista = document.getElementById('lista-frases');
+  const vacio = document.getElementById('frases-vacio');
+  if (!lista) return;
+
+  DB.listar('frases').then(function (frases) {
+    lista.innerHTML = '';
+    vacio.hidden = frases.length > 0;
+    frases.forEach(function (frase) {
+      lista.appendChild(tarjetaFrase(frase));
+    });
+  });
+}
+
+function tarjetaFrase(frase) {
+  const item = nodo('li', 'tarjeta frase-item');
+  item.appendChild(nodo('p', 'frase-item__texto', frase.texto));
+
+  item.appendChild(botonIcono('editar', 'Editar esta frase', function () {
+    editarFraseEnLinea(item, frase);
+  }));
+
+  item.appendChild(botonIcono('borrar', 'Eliminar esta frase', function () {
+    pedirConfirmacion(item, '¿Eliminar esta frase?', function () {
+      // DELETE
+      DB.eliminar('frases', frase.id).then(function () {
+        avisar('Frase eliminada.');
+        pintarFrases();
+      });
+    });
+  }));
+
+  return item;
+}
+
+// UPDATE — la tarjeta se convierte en un campo de edición
+function editarFraseEnLinea(item, frase) {
+  item.innerHTML = '';
+
+  const editor = nodo('div', 'editor');
+  const campo = nodo('input', 'input');
+  campo.type = 'text';
+  campo.value = frase.texto;
+  campo.setAttribute('aria-label', 'Texto de la frase');
+
+  const guardar = nodo('button', 'btn btn--mini btn--primario', 'Guardar');
+  guardar.type = 'button';
+
+  const cancelar = nodo('button', 'btn btn--mini btn--suave', 'Cancelar');
+  cancelar.type = 'button';
+  cancelar.addEventListener('click', pintarFrases);
+
+  guardar.addEventListener('click', function () {
+    const texto = campo.value.trim();
+    if (!texto) return;
+    DB.actualizar('frases', Object.assign({}, frase, { texto: texto }))
+      .then(function () {
+        avisar('Frase actualizada.');
+        pintarFrases();
+      });
+  });
+
+  // Enter guarda, Escape cancela.
+  campo.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Enter') { evento.preventDefault(); guardar.click(); }
+    if (evento.key === 'Escape') { evento.preventDefault(); pintarFrases(); }
+  });
+
+  editor.appendChild(campo);
+  editor.appendChild(cancelar);
+  editor.appendChild(guardar);
+  item.appendChild(editor);
+  campo.focus();
+  campo.select();
+}
+
+AL_MOSTRAR.frases = pintarFrases;
+
+/* ============================================================
+   8. RUTINA — muestra una frase guardada al azar
+   ============================================================ */
+
+function pintarRutina() {
+  const destino = document.getElementById('rutina-frase');
+  if (!destino) return;
+
+  DB.listar('frases').then(function (frases) {
+    if (frases.length === 0) {
+      destino.textContent = 'Agrega tus frases en la pestaña Frases.';
+      return;
+    }
+    const alAzar = frases[Math.floor(Math.random() * frases.length)];
+    destino.textContent = alAzar.texto;
+  });
+}
+
+AL_MOSTRAR.rutina = pintarRutina;
+
+/* ============================================================
+   9. INICIO — saludo y resumen de la semana
+   ============================================================ */
+
+function pintarInicio() {
+  pintarFecha();
+
+  DB.leerPerfil().then(function (perfil) {
+    const saludo = document.getElementById('inicio-saludo');
+    const avatar = document.getElementById('inicio-avatar');
+    if (perfil && perfil.nombre) {
+      saludo.textContent = 'Hola de nuevo, ' + perfil.nombre;
+      avatar.textContent = perfil.nombre.charAt(0).toUpperCase();
+    }
+  });
+
+  DB.listarSesiones().then(function (sesiones) {
+    const hace7dias = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const semana = sesiones.filter(function (s) {
+      return new Date(s.fecha).getTime() >= hace7dias;
+    });
+
+    const confianza = promedio(semana.map(function (s) { return s.confianza; }));
+    const ansiedad = promedio(semana.map(function (s) { return s.ansiedad; }));
+
+    document.getElementById('stat-sesiones').textContent = semana.length;
+    document.getElementById('stat-confianza').textContent = confianza === null ? '—' : confianza;
+    document.getElementById('stat-ansiedad').textContent = ansiedad === null ? '—' : ansiedad;
+  });
+}
+
+/** Fecha de hoy: "Lunes 14 de diciembre". */
 function pintarFecha() {
   const destino = document.getElementById('inicio-fecha');
   if (!destino) return;
@@ -81,6 +587,12 @@ function pintarFecha() {
   });
   destino.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+AL_MOSTRAR.inicio = pintarInicio;
+
+/* ============================================================
+   10. DETALLES DE LA INTERFAZ
+   ============================================================ */
 
 /** Botones − y + de las horas de sueño. */
 function activarContadorSueno() {
@@ -91,7 +603,6 @@ function activarContadorSueno() {
     boton.addEventListener('click', function () {
       const paso = parseFloat(boton.dataset.paso);
       const actual = parseFloat(salida.textContent);
-      // Lo dejamos entre 0 y 14 horas para que no se vaya a números raros.
       const nuevo = Math.min(14, Math.max(0, actual + paso));
       salida.textContent = nuevo.toFixed(1);
     });
@@ -109,20 +620,39 @@ function activarRangoRendimiento() {
   });
 }
 
-/* ---------- 4. Arranque ---------- */
+/* ============================================================
+   11. ARRANQUE
+   ============================================================ */
+
 function iniciar() {
-  pintarFecha();
+  activarPerfil();
+  activarCheckin();
+  activarReflexion();
+  activarFrases();
   activarContadorSueno();
   activarRangoRendimiento();
-  mostrarPantalla(rutaActual());
+
+  // Sembramos las frases de ejemplo y decidimos dónde abrir la app:
+  // si ya hay perfil, directo al inicio; si no, en la pantalla de perfil.
+  DB.sembrarFrases()
+    .then(DB.leerPerfil)
+    .then(function (perfil) {
+      if (perfil && !window.location.hash) {
+        window.location.hash = '#/inicio';
+        return; // el evento hashchange se encarga de pintar
+      }
+      mostrarPantalla(rutaActual());
+    })
+    .catch(function (error) {
+      console.error('No se pudo abrir la base de datos:', error);
+      avisar('No se pudo abrir la base de datos local.');
+      mostrarPantalla(rutaActual());
+    });
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
 
 /* ------------------------------------------------------------
-   SIGUIENTE ETAPA (3 y 4): la base de datos y el CRUD.
-   Aquí llegarán las funciones:
-     crearSesion, listarSesiones, actualizarSesion, eliminarSesion
-     crearFrase,  listarFrases,   actualizarFrase,  eliminarFrase
-   guardando todo en IndexedDB, dentro del propio celular.
+   SIGUIENTE ETAPA (4.5): las gráficas con Chart.js, que leerán
+   las sesiones con DB.listarSesiones().
    ------------------------------------------------------------ */
