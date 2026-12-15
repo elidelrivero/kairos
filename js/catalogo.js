@@ -244,7 +244,68 @@ const CATALOGO = (function () {
     { texto: 'El corazón del hombre traza su camino, mas Jehová endereza sus pasos.',
       cita: 'Proverbios 16:9' },
     { texto: 'Los que esperan a Jehová tendrán nuevas fuerzas; correrán y no se cansarán.',
-      cita: 'Isaías 40:31' }
+      cita: 'Isaías 40:31' },
+
+    /* --- Ampliación a 31: uno por día, sin repetirse en el mes ---
+       Agrupados por el momento del deportista al que le hablan.
+       Algunas citas van abreviadas para que quepan en pantalla; la
+       referencia permite leerlas completas. */
+
+    // Antes de competir: el miedo y los nervios
+    { texto: 'Esforzaos y cobrad ánimo; no temáis, porque Jehová tu Dios es el que va contigo; no te dejará, ni te desamparará.',
+      cita: 'Deuteronomio 31:6' },
+    { texto: 'La paz os dejo, mi paz os doy. No se turbe vuestro corazón, ni tenga miedo.',
+      cita: 'Juan 14:27' },
+    { texto: 'Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias.',
+      cita: 'Filipenses 4:6' },
+    { texto: 'Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros.',
+      cita: '1 Pedro 5:7' },
+    { texto: 'Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.',
+      cita: 'Salmos 46:1' },
+
+    // Durante: el esfuerzo y la disciplina
+    { texto: '¿No sabéis que los que corren en el estadio, todos a la verdad corren, pero uno solo se lleva el premio? Corred de tal manera que lo obtengáis.',
+      cita: '1 Corintios 9:24' },
+    { texto: 'Dios es el que me ciñe de poder, y quien hace perfecto mi camino.',
+      cita: 'Salmos 18:32' },
+    { texto: 'Quien adiestra mis manos para la batalla.',
+      cita: 'Salmos 18:34' },
+    { texto: 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro? Mi socorro viene de Jehová.',
+      cita: 'Salmos 121:1-2' },
+
+    // Después de un error o una derrota
+    { texto: 'Porque siete veces cae el justo, y vuelve a levantarse.',
+      cita: 'Proverbios 24:16' },
+    { texto: 'Aunque caí, me levantaré; aunque more en tinieblas, Jehová será mi luz.',
+      cita: 'Miqueas 7:8' },
+    { texto: 'Olvidando ciertamente lo que queda atrás, y extendiéndome a lo que está delante, prosigo a la meta.',
+      cita: 'Filipenses 3:13-14' },
+    { texto: 'Tened por sumo gozo cuando os halléis en diversas pruebas, sabiendo que la prueba de vuestra fe produce paciencia.',
+      cita: 'Santiago 1:2-3' },
+
+    // El cansancio y la constancia
+    { texto: 'Él da esfuerzo al cansado, y multiplica las fuerzas al que no tiene ningunas.',
+      cita: 'Isaías 40:29' },
+    { texto: 'No nos cansemos, pues, de hacer bien; porque a su tiempo segaremos, si no desmayamos.',
+      cita: 'Gálatas 6:9' },
+    { texto: 'Por la misericordia de Jehová no hemos sido consumidos; nuevas son cada mañana.',
+      cita: 'Lamentaciones 3:22-23' },
+
+    // El equipo y los rivales
+    { texto: 'Mejores son dos que uno; porque si cayeren, el uno levantará a su compañero.',
+      cita: 'Eclesiastés 4:9-10' },
+    { texto: 'Hierro con hierro se aguza; y así el hombre aguza el rostro de su amigo.',
+      cita: 'Proverbios 27:17' },
+
+    // El propósito, ganar o perder
+    { texto: 'Si, pues, coméis o bebéis, o hacéis otra cosa, hacedlo todo para la gloria de Dios.',
+      cita: '1 Corintios 10:31' },
+    { texto: 'He peleado la buena batalla, he acabado la carrera, he guardado la fe.',
+      cita: '2 Timoteo 4:7' },
+
+    // El descanso, que la app también registra
+    { texto: 'En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me haces vivir confiado.',
+      cita: 'Salmos 4:8' }
   ];
 
   /*
