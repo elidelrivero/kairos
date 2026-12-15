@@ -180,12 +180,13 @@ function activarPerfil() {
 
     const perfil = {
       nombre: formulario.nombre.value.trim(),
-      deporte: formulario.deporte.value.trim(),
+      deportes: [formulario.deporte.value.trim()],
       tipo: valorRadioTexto(formulario, 'tipo'),
       fe: formulario.fe.checked
     };
 
     DB.guardarPerfil(perfil)
+      .then(cargarDeportes)
       .then(function () { irA('inicio'); })
       .catch(function (error) {
         console.error(error);
@@ -198,6 +199,69 @@ function activarPerfil() {
 function valorRadioTexto(formulario, nombre) {
   const marcado = formulario.querySelector('input[name="' + nombre + '"]:checked');
   return marcado ? marcado.value : null;
+}
+
+/* ============================================================
+   3a. DEPORTES — la lista que comparten varias pantallas
+   ============================================================ */
+
+/*
+   Un deportista puede practicar más de una disciplina, y lo que le
+   funciona en una no siempre aplica en la otra. Cada sesión y cada
+   frase guardan a qué deporte pertenecen.
+
+   Regla de diseño: si solo hay un deporte, nada de esto se ve. Los
+   selectores y las etiquetas aparecen únicamente cuando hacen falta,
+   para no estorbarle a quien practica una sola disciplina.
+*/
+
+// Se guarda en memoria para no consultar la base en cada repintado.
+let deportesActuales = [];
+
+function cargarDeportes() {
+  return DB.leerPerfil().then(function (perfil) {
+    deportesActuales = (perfil && perfil.deportes) || [];
+    return deportesActuales;
+  });
+}
+
+function variosDeportes() {
+  return deportesActuales.length > 1;
+}
+
+function deportePrincipal() {
+  return deportesActuales[0] || '';
+}
+
+/**
+ * Llena un <select> con los deportes del perfil.
+ * @param {string} [etiquetaTodos] si se pasa, agrega una opción vacía al inicio
+ */
+function llenarSelectDeportes(select, etiquetaTodos) {
+  if (!select) return;
+  const elegido = select.value;
+  select.innerHTML = '';
+
+  if (etiquetaTodos) {
+    const todos = nodo('option', null, etiquetaTodos);
+    todos.value = '';
+    select.appendChild(todos);
+  }
+
+  deportesActuales.forEach(function (deporte) {
+    const opcion = nodo('option', null, deporte);
+    opcion.value = deporte;
+    select.appendChild(opcion);
+  });
+
+  // Si lo que estaba elegido sigue existiendo, lo respetamos.
+  if (elegido && deportesActuales.indexOf(elegido) !== -1) select.value = elegido;
+}
+
+/** La etiqueta que marca a qué deporte pertenece una sesión o una frase. */
+function insigniaDeporte(deporte) {
+  if (!deporte || !variosDeportes()) return null;
+  return nodo('span', 'insignia', deporte);
 }
 
 /* ============================================================
@@ -269,13 +333,14 @@ function pintarAjustes() {
   DB.leerPerfil().then(function (perfil) {
     perfil = perfil || {};
     formulario.nombre.value = perfil.nombre || '';
-    formulario.deporte.value = perfil.deporte || '';
     formulario.fe.checked = perfil.fe !== false;
     marcarRadioTexto(formulario, 'tipo', perfil.tipo || 'equipo');
 
     pintarAvatar(document.getElementById('ajustes-avatar'), perfil);
     document.getElementById('ajustes-quitar-foto').hidden = !perfil.foto;
   });
+
+  cargarDeportes().then(pintarListaDeportes);
 
   Promise.all([DB.listar('sesiones'), DB.listar('frases')])
     .then(function (resultados) {
@@ -285,6 +350,42 @@ function pintarAjustes() {
         sesiones + (sesiones === 1 ? ' sesión' : ' sesiones') + ' · ' +
         frases + (frases === 1 ? ' frase' : ' frases');
     });
+}
+
+/** Pinta la lista de deportes del perfil, cada uno con su botón de quitar. */
+function pintarListaDeportes() {
+  const lista = document.getElementById('ajustes-deportes');
+  if (!lista) return;
+
+  lista.innerHTML = '';
+
+  deportesActuales.forEach(function (deporte) {
+    const item = nodo('li', 'deporte-item');
+    item.appendChild(nodo('span', null, deporte));
+
+    // Nunca dejamos el perfil sin ningún deporte.
+    if (deportesActuales.length > 1) {
+      item.appendChild(botonIcono('borrar', 'Quitar ' + deporte, function () {
+        guardarDeportes(deportesActuales.filter(function (d) {
+          return d !== deporte;
+        })).then(function () {
+          avisar('Deporte quitado. Tus sesiones anteriores se conservan.');
+        });
+      }));
+    }
+
+    lista.appendChild(item);
+  });
+}
+
+/** Guarda la lista nueva y repinta lo que depende de ella. */
+function guardarDeportes(lista) {
+  return DB.leerPerfil()
+    .then(function (perfil) {
+      return DB.guardarPerfil(Object.assign({}, perfil, { deportes: lista }));
+    })
+    .then(cargarDeportes)
+    .then(pintarListaDeportes);
 }
 
 function marcarRadioTexto(formulario, nombre, valor) {
@@ -303,9 +404,10 @@ function activarAjustes() {
     evento.preventDefault();
 
     DB.leerPerfil().then(function (perfil) {
+      // Los deportes no se guardan aquí: se agregan y se quitan
+      // al momento, con sus propios botones.
       const actualizado = Object.assign({}, perfil, {
         nombre: formulario.nombre.value.trim(),
-        deporte: formulario.deporte.value.trim(),
         tipo: valorRadioTexto(formulario, 'tipo'),
         fe: formulario.fe.checked
       });
@@ -314,6 +416,38 @@ function activarAjustes() {
         avisar('Perfil actualizado.');
       });
     });
+  });
+
+  // Agregar un deporte
+  const campoNuevo = document.getElementById('ajustes-deporte-nuevo');
+
+  function agregarDeporte() {
+    const nombre = campoNuevo.value.trim();
+    if (!nombre) return;
+
+    // Sin repetidos, sin importar mayúsculas.
+    const repetido = deportesActuales.some(function (d) {
+      return d.toLowerCase() === nombre.toLowerCase();
+    });
+    if (repetido) {
+      avisar('Ese deporte ya está en tu lista.');
+      return;
+    }
+
+    guardarDeportes(deportesActuales.concat([nombre])).then(function () {
+      campoNuevo.value = '';
+      avisar('Deporte agregado.');
+    });
+  }
+
+  document.getElementById('ajustes-agregar-deporte')
+    .addEventListener('click', agregarDeporte);
+
+  // Enter dentro del campo agrega el deporte en vez de enviar el formulario.
+  campoNuevo.addEventListener('keydown', function (evento) {
+    if (evento.key !== 'Enter') return;
+    evento.preventDefault();
+    agregarDeporte();
   });
 
   // Cambiar la foto
@@ -350,6 +484,74 @@ function activarAjustes() {
         avisar('Foto eliminada.');
       });
     });
+  });
+
+  // Descargar una copia de todo (RF10)
+  document.getElementById('ajustes-exportar').addEventListener('click', function () {
+    DB.exportar()
+      .then(function (paquete) {
+        const texto = JSON.stringify(paquete, null, 2);
+        const archivo = new Blob([texto], { type: 'application/json' });
+        const url = URL.createObjectURL(archivo);
+
+        // Un enlace invisible al que le damos clic: así el navegador
+        // descarga el archivo sin salir de la app.
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = 'kairos-respaldo-' +
+          new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+        URL.revokeObjectURL(url);
+
+        avisar('Copia descargada.');
+      })
+      .catch(function (error) {
+        console.error(error);
+        avisar('No se pudo crear la copia.');
+      });
+  });
+
+  // Restaurar desde un archivo (RF10)
+  document.getElementById('ajustes-importar').addEventListener('change', function (evento) {
+    const archivo = evento.target.files[0];
+    if (!archivo) return;
+
+    const lector = new FileReader();
+    lector.onload = function () {
+      let paquete;
+      try {
+        paquete = JSON.parse(lector.result);
+      } catch (error) {
+        avisar('Ese archivo no se puede leer.');
+        return;
+      }
+
+      const zona = document.getElementById('ajustes-zona-importar');
+      const cuantas = Array.isArray(paquete.sesiones) ? paquete.sesiones.length : 0;
+
+      pedirConfirmacion(
+        zona,
+        'Se reemplazará todo lo que tienes ahora con ' + cuantas +
+        (cuantas === 1 ? ' sesión' : ' sesiones') + ' del archivo.',
+        function () {
+          DB.importar(paquete)
+            .then(function () {
+              window.location.hash = '#/inicio';
+              window.location.reload();
+            })
+            .catch(function (error) {
+              zona.innerHTML = '';
+              avisar(error.message);
+            });
+        },
+        'Restaurar'
+      );
+    };
+
+    lector.readAsText(archivo);
+    evento.target.value = '';
   });
 
   // Borrar todo, con confirmación
@@ -398,9 +600,12 @@ function activarCheckin() {
   formulario.addEventListener('submit', function (evento) {
     evento.preventDefault();
 
+    const selectDeporte = document.getElementById('checkin-deporte');
+
     const sesion = {
       fecha: new Date().toISOString(),
       tipo: 'Competencia',
+      deporte: (selectDeporte && selectDeporte.value) || deportePrincipal(),
       ansiedad: valorRadio(formulario, 'ansiedad'),
       energia: valorRadio(formulario, 'energia'),
       confianza: valorRadio(formulario, 'confianza'),
@@ -419,6 +624,20 @@ function activarCheckin() {
       });
   });
 }
+
+/** Al entrar al check-in preparamos el selector de deporte. */
+function prepararCheckin() {
+  cargarDeportes().then(function () {
+    const campo = document.getElementById('checkin-campo-deporte');
+    const select = document.getElementById('checkin-deporte');
+    if (!campo || !select) return;
+
+    llenarSelectDeportes(select);
+    campo.hidden = !variosDeportes();
+  });
+}
+
+AL_MOSTRAR.checkin = prepararCheckin;
 
 /* ============================================================
    5. REFLEXIÓN — completa la sesión (UPDATE) o crea una nueva
@@ -561,6 +780,8 @@ function tarjetaSesion(sesion) {
 
   // Etiquetas y acciones
   const pie = nodo('div', 'chips');
+  const insignia = insigniaDeporte(sesion.deporte);
+  if (insignia) pie.appendChild(insignia);
   if (sesion.confianza) pie.appendChild(nodo('span', 'chip', 'Confianza ' + sesion.confianza));
   if (sesion.ansiedad) pie.appendChild(nodo('span', 'chip', 'Ansiedad ' + sesion.ansiedad));
 
@@ -586,7 +807,7 @@ function tarjetaSesion(sesion) {
  * Sustituye el contenido de una tarjeta por una pregunta de confirmación.
  * Así evitamos las ventanas del navegador, que se ven feas y bloquean.
  */
-function pedirConfirmacion(contenedor, pregunta, alConfirmar) {
+function pedirConfirmacion(contenedor, pregunta, alConfirmar, textoBoton) {
   const original = contenedor.innerHTML;
   contenedor.innerHTML = '';
 
@@ -597,7 +818,7 @@ function pedirConfirmacion(contenedor, pregunta, alConfirmar) {
   cancelar.type = 'button';
   cancelar.addEventListener('click', function () { contenedor.innerHTML = original; });
 
-  const eliminar = nodo('button', 'btn btn--mini btn--peligro', 'Eliminar');
+  const eliminar = nodo('button', 'btn btn--mini btn--peligro', textoBoton || 'Eliminar');
   eliminar.type = 'button';
   eliminar.addEventListener('click', alConfirmar);
 
@@ -622,8 +843,12 @@ function activarFrases() {
     const texto = formulario.texto.value.trim();
     if (!texto) return;
 
+    const selectDeporte = document.getElementById('frase-deporte');
+
     DB.crear('frases', {
       texto: texto,
+      // Vacío significa "para todos mis deportes".
+      deporte: (selectDeporte && selectDeporte.value) || '',
       creada: new Date().toISOString(),
       favorita: false
     }).then(function () {
@@ -640,7 +865,16 @@ function pintarFrases() {
   const vacio = document.getElementById('frases-vacio');
   if (!lista) return;
 
-  DB.listar('frases').then(function (frases) {
+  cargarDeportes().then(function () {
+    const campo = document.getElementById('frases-campo-deporte');
+    const select = document.getElementById('frase-deporte');
+    if (campo && select) {
+      llenarSelectDeportes(select, 'Para todos');
+      campo.hidden = !variosDeportes();
+    }
+
+    return DB.listar('frases');
+  }).then(function (frases) {
     lista.innerHTML = '';
     vacio.hidden = frases.length > 0;
     frases.forEach(function (frase) {
@@ -651,7 +885,14 @@ function pintarFrases() {
 
 function tarjetaFrase(frase) {
   const item = nodo('li', 'tarjeta frase-item');
-  item.appendChild(nodo('p', 'frase-item__texto', frase.texto));
+
+  const texto = nodo('div', 'frase-item__cuerpo');
+  texto.appendChild(nodo('p', 'frase-item__texto', frase.texto));
+
+  const insignia = insigniaDeporte(frase.deporte);
+  if (insignia) texto.appendChild(insignia);
+
+  item.appendChild(texto);
 
   item.appendChild(botonIcono('editar', 'Editar esta frase', function () {
     editarFraseEnLinea(item, frase);
@@ -721,12 +962,32 @@ function pintarRutina() {
   const destino = document.getElementById('rutina-frase');
   if (!destino) return;
 
-  DB.listar('frases').then(function (frases) {
-    if (frases.length === 0) {
+  const idEnCurso = localStorage.getItem(CLAVE_EN_CURSO);
+
+  Promise.all([
+    DB.listar('frases'),
+    idEnCurso ? DB.obtener('sesiones', Number(idEnCurso)) : Promise.resolve(null)
+  ]).then(function (partes) {
+    const frases = partes[0];
+    const sesion = partes[1];
+    const deporte = sesion && sesion.deporte;
+
+    // Se eligen entre las frases de hoy: las del deporte de esta
+    // sesión más las que escribiste para todos.
+    let candidatas = frases;
+    if (deporte) {
+      const propias = frases.filter(function (frase) {
+        return !frase.deporte || frase.deporte === deporte;
+      });
+      if (propias.length > 0) candidatas = propias;
+    }
+
+    if (candidatas.length === 0) {
       destino.textContent = 'Agrega tus frases en la pestaña Frases.';
       return;
     }
-    const alAzar = frases[Math.floor(Math.random() * frases.length)];
+
+    const alAzar = candidatas[Math.floor(Math.random() * candidatas.length)];
     destino.textContent = alAzar.texto;
   });
 
@@ -1088,6 +1349,7 @@ function iniciar() {
   // Sembramos las frases de ejemplo y decidimos dónde abrir la app:
   // si ya hay perfil, directo al inicio; si no, en la pantalla de perfil.
   DB.sembrarFrases()
+    .then(cargarDeportes)
     .then(DB.leerPerfil)
     .then(function (perfil) {
       if (perfil && !window.location.hash) {

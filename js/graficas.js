@@ -21,6 +21,7 @@ const GRAFICAS = (function () {
   const FUENTE   = "'DM Sans', system-ui, sans-serif";
 
   let periodoDias = 42;              // el botón "6 semanas" viene activo
+  let deporteElegido = '';           // vacío = todos los deportes
   const instancias = {};             // las gráficas ya dibujadas
 
   /* ---------- Línea vertical al pasar el dedo o el cursor ---------- */
@@ -129,6 +130,7 @@ const GRAFICAS = (function () {
 
     return sesiones
       .filter(function (s) { return new Date(s.fecha).getTime() >= desde; })
+      .filter(function (s) { return !deporteElegido || s.deporte === deporteElegido; })
       .sort(function (a, b) { return new Date(a.fecha) - new Date(b.fecha); });
   }
 
@@ -204,6 +206,35 @@ const GRAFICAS = (function () {
     });
   }
 
+  /* ---------- El filtro por deporte ---------- */
+
+  /*
+     Solo tiene sentido si el usuario practica más de un deporte:
+     comparar el rendimiento de basquetbol con el de atletismo en una
+     misma línea no diría nada útil.
+  */
+  function prepararSelectorDeporte() {
+    const campo = document.getElementById('progreso-campo-deporte');
+    const select = document.getElementById('progreso-deporte');
+    if (!campo || !select) return;
+
+    const varios = typeof variosDeportes === 'function' && variosDeportes();
+    campo.hidden = !varios;
+
+    if (!varios) {
+      deporteElegido = '';
+      return;
+    }
+
+    if (select.options.length === 0) {
+      llenarSelectDeportes(select, 'Todos mis deportes');
+      select.addEventListener('change', function () {
+        deporteElegido = select.value;
+        pintar();
+      });
+    }
+  }
+
   /* ---------- Repintar todo ---------- */
 
   function pintar() {
@@ -211,6 +242,8 @@ const GRAFICAS = (function () {
     const contenedor = document.getElementById('progreso-graficas');
     const hallazgo = document.getElementById('progreso-hallazgo');
     if (!contenedor) return;
+
+    prepararSelectorDeporte();
 
     DB.listarSesiones().then(function (todas) {
       const sesiones = filtrar(todas);
@@ -223,7 +256,13 @@ const GRAFICAS = (function () {
       contenedor.hidden = !hayGrafica;
       hallazgo.textContent = calcularHallazgo(sesiones);
 
-      if (!hayGrafica) return;
+      // Sin gráfica no hay nada que mostrar, pero la tabla se vacía de
+      // todas formas: si no, al filtrar por un deporte con pocas sesiones
+      // se quedarían guardadas las filas del filtro anterior.
+      if (!hayGrafica) {
+        pintarTabla(sesiones);
+        return;
+      }
 
       // Cada tarjeta se oculta si no tiene al menos dos puntos que unir.
       document.getElementById('tarjeta-confianza').hidden = conConfianza.length < 2;

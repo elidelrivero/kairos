@@ -135,11 +135,34 @@ const DB = (function () {
 
   /** El perfil es un único registro, así que tiene sus propios atajos. */
   function guardarPerfil(datos) {
-    return actualizar('perfil', Object.assign({ clave: 'actual' }, datos));
+    const perfil = Object.assign({ clave: 'actual' }, datos);
+
+    // "deporte" se mantiene como el deporte principal, para que el
+    // resto del código y los respaldos viejos sigan funcionando.
+    if (Array.isArray(perfil.deportes) && perfil.deportes.length > 0) {
+      perfil.deporte = perfil.deportes[0];
+    }
+    return actualizar('perfil', perfil);
   }
 
   function leerPerfil() {
-    return obtener('perfil', 'actual');
+    return obtener('perfil', 'actual').then(migrarPerfil);
+  }
+
+  /*
+     Migración. Las primeras versiones guardaban un solo deporte en
+     "deporte". Ahora hay una lista en "deportes". En vez de obligar al
+     usuario a volver a capturar su perfil, al leerlo lo convertimos al
+     vuelo: si trae el campo viejo y no el nuevo, armamos la lista.
+     Así nadie que ya usaba la app pierde nada.
+  */
+  function migrarPerfil(perfil) {
+    if (!perfil) return perfil;
+
+    if (!Array.isArray(perfil.deportes)) {
+      perfil.deportes = perfil.deporte ? [perfil.deporte] : [];
+    }
+    return perfil;
   }
 
   /** Las sesiones se muestran de la más reciente a la más antigua. */
@@ -168,8 +191,111 @@ const DB = (function () {
     });
   }
 
-  /* ---------- 6. Lo que queda disponible para app.js ---------- */
+  /* ---------- 6. Exportar e importar (RF10) ---------- */
+
+  /*
+     Como todo vive en el dispositivo, sin esto cambiar de celular
+     significaría perder el historial. Estas dos funciones son la
+     contrapartida honesta de no tener servidor.
+  */
+
+  const FORMATO = 1; // versión del archivo, por si el formato cambia
+
+  /** Un Blob (la foto) no cabe en un JSON. Lo volvemos texto base64. */
+  function blobATexto(blob) {
+    return new Promise(function (resolver, rechazar) {
+      const lector = new FileReader();
+      lector.onload = function () { resolver(lector.result); };
+      lector.onerror = function () { rechazar(lector.error); };
+      lector.readAsDataURL(blob);
+    });
+  }
+
+  /** Y al revés: de texto base64 de vuelta a Blob. */
+  function textoABlob(texto) {
+    const partes = texto.split(',');
+    const tipo = partes[0].match(/:(.*?);/)[1];
+    const binario = atob(partes[1]);
+    const bytes = new Uint8Array(binario.length);
+    for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return new Blob([bytes], { type: tipo });
+  }
+
+  /** Junta todo lo guardado en un solo objeto, listo para volverse archivo. */
+  function exportar() {
+    return Promise.all([leerPerfil(), listar('sesiones'), listar('frases')])
+      .then(function (partes) {
+        const perfil = partes[0] ? Object.assign({}, partes[0]) : null;
+        const paquete = {
+          formato: FORMATO,
+          app: 'Kairós',
+          exportado: new Date().toISOString(),
+          perfil: perfil,
+          sesiones: partes[1],
+          frases: partes[2]
+        };
+
+        if (perfil && perfil.foto) {
+          return blobATexto(perfil.foto).then(function (texto) {
+            paquete.perfil.foto = texto;
+            return paquete;
+          });
+        }
+        return paquete;
+      });
+  }
+
+  /**
+   * Reemplaza TODO lo que hay con el contenido del archivo.
+   * Revisa antes que el archivo tenga la forma correcta, para no
+   * dejar la base a medias con datos de cualquier otro lado.
+   */
+  function importar(paquete) {
+    if (!paquete || paquete.app !== 'Kairós') {
+      return Promise.reject(new Error('El archivo no es un respaldo de Kairós.'));
+    }
+    if (paquete.formato > FORMATO) {
+      return Promise.reject(new Error('El archivo viene de una versión más nueva de la app.'));
+    }
+    if (!Array.isArray(paquete.sesiones) || !Array.isArray(paquete.frases)) {
+      return Promise.reject(new Error('El archivo está incompleto o dañado.'));
+    }
+
+    function vaciar(almacen) {
+      return operar(almacen, 'readwrite', function (a) { return a.clear(); });
+    }
+
+    return Promise.all([vaciar('sesiones'), vaciar('frases'), vaciar('perfil')])
+      .then(function () {
+        const tareas = [];
+
+        paquete.sesiones.forEach(function (sesion) {
+          tareas.push(actualizar('sesiones', sesion));
+        });
+        paquete.frases.forEach(function (frase) {
+          tareas.push(actualizar('frases', frase));
+        });
+
+        if (paquete.perfil) {
+          const perfil = Object.assign({}, paquete.perfil);
+          if (typeof perfil.foto === 'string') perfil.foto = textoABlob(perfil.foto);
+          tareas.push(guardarPerfil(perfil));
+        }
+
+        return Promise.all(tareas);
+      })
+      .then(function () {
+        return {
+          sesiones: paquete.sesiones.length,
+          frases: paquete.frases.length
+        };
+      });
+  }
+
+  /* ---------- 7. Lo que queda disponible para app.js ---------- */
   return {
+    exportar: exportar,
+    importar: importar,
     crear: crear,
     listar: listar,
     obtener: obtener,

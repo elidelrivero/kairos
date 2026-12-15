@@ -158,6 +158,12 @@
       </div>
 
       <form class="bloque" id="form-checkin">
+        <!-- Solo aparece si el usuario practica más de un deporte -->
+        <div class="campo" id="checkin-campo-deporte" hidden>
+          <label for="checkin-deporte">¿Para qué deporte?</label>
+          <select class="input" id="checkin-deporte" name="deporte"></select>
+        </div>
+
         <fieldset class="escala">
           <legend>Ansiedad <span class="texto-apagado texto-chico">Tranquilo → Muy nervioso</span></legend>
           <div class="escala__opciones">
@@ -324,6 +330,12 @@
         <button class="segmentado__btn" type="button" data-periodo="0" aria-pressed="false">Todo</button>
       </div>
 
+      <!-- Solo aparece si el usuario practica más de un deporte -->
+      <div class="campo" id="progreso-campo-deporte" hidden>
+        <label class="sr-only" for="progreso-deporte">Filtrar por deporte</label>
+        <select class="input" id="progreso-deporte"></select>
+      </div>
+
       <p class="vacio" id="progreso-vacio">La gráfica aparecerá cuando tengas al menos dos sesiones registradas.</p>
 
       <div class="apilado" id="progreso-graficas" hidden>
@@ -374,6 +386,12 @@
         <p class="texto-apagado texto-chico">Aparecen en tu rutina antes de competir.</p>
       </header>
 
+      <!-- Solo aparece si el usuario practica más de un deporte -->
+      <div class="campo" id="frases-campo-deporte" hidden>
+        <label for="frase-deporte">¿Para qué deporte?</label>
+        <select class="input" id="frase-deporte" name="deporte"></select>
+      </div>
+
       <form class="agregar" id="form-frase">
         <label class="sr-only" for="frase-nueva">Nueva frase</label>
         <input class="input" type="text" id="frase-nueva" name="texto" placeholder="Escribe una frase nueva" required>
@@ -412,8 +430,16 @@
         </div>
 
         <div class="campo">
-          <label for="ajustes-deporte">Tu deporte</label>
-          <input class="input" type="text" id="ajustes-deporte" name="deporte" required>
+          <label for="ajustes-deporte-nuevo">Tus deportes</label>
+          <ul class="lista-deportes" id="ajustes-deportes"></ul>
+          <div class="agregar">
+            <input class="input" type="text" id="ajustes-deporte-nuevo"
+                   placeholder="Agregar otro deporte">
+            <button class="icono-btn icono-btn--primario" type="button"
+                    id="ajustes-agregar-deporte" aria-label="Agregar deporte">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
         </div>
 
         <fieldset class="campo">
@@ -449,6 +475,22 @@
         <h2 class="subtitulo">Tus datos</h2>
         <p class="texto-chico" id="ajustes-resumen">—</p>
         <p class="texto-apagado texto-chico">Todo vive en este dispositivo. Nada se envía a ningún servidor.</p>
+      </article>
+
+      <article class="tarjeta">
+        <h2 class="subtitulo">Respaldo</h2>
+        <p class="texto-apagado texto-chico">
+          Como tus datos viven solo aquí, guarda una copia antes de cambiar de
+          teléfono o de borrar la app.
+        </p>
+        <div class="acciones-respaldo">
+          <button class="btn btn--suave btn--mini" type="button" id="ajustes-exportar">
+            Descargar mis datos
+          </button>
+          <label class="btn btn--suave btn--mini" for="ajustes-importar">Restaurar copia</label>
+          <input class="sr-only" type="file" id="ajustes-importar" accept="application/json,.json">
+        </div>
+        <div id="ajustes-zona-importar"></div>
       </article>
 
       <div id="ajustes-zona-borrar">
