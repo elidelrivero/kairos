@@ -231,6 +231,11 @@ function aplicarModo(modo) {
   // El color de la barra del navegador también acompaña al tema.
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', oscuro ? '#1A161F' : '#FDF8F3');
+
+  // Las gráficas leen sus colores al dibujarse: si están en pantalla, se redibujan.
+  if (typeof GRAFICAS !== 'undefined' && document.querySelector('#progreso.is-active')) {
+    GRAFICAS.pintar();
+  }
 }
 
 /** En automático, seguimos al sistema aunque cambie con la app abierta. */
@@ -1059,15 +1064,25 @@ function tarjetaSesion(sesion) {
  * Así evitamos las ventanas del navegador, que se ven feas y bloquean.
  */
 function pedirConfirmacion(contenedor, pregunta, alConfirmar, textoBoton) {
-  const original = contenedor.innerHTML;
-  contenedor.innerHTML = '';
+  /*
+     Guardamos los nodos originales, no su HTML como texto. Antes se
+     hacía con innerHTML y, al cancelar, los botones se reconstruían
+     desde texto: se veían iguales pero ya no tenían sus eventos, así
+     que dejaban de responder. Moviendo los nodos a un fragmento y
+     regresándolos, cada botón conserva lo que hace.
+  */
+  const original = document.createDocumentFragment();
+  while (contenedor.firstChild) original.appendChild(contenedor.firstChild);
 
   const fila = nodo('div', 'confirmar');
   fila.appendChild(nodo('span', null, pregunta));
 
   const cancelar = nodo('button', 'btn btn--mini btn--suave', 'Cancelar');
   cancelar.type = 'button';
-  cancelar.addEventListener('click', function () { contenedor.innerHTML = original; });
+  cancelar.addEventListener('click', function () {
+    contenedor.innerHTML = '';
+    contenedor.appendChild(original);
+  });
 
   const eliminar = nodo('button', 'btn btn--mini btn--peligro', textoBoton || 'Eliminar');
   eliminar.type = 'button';

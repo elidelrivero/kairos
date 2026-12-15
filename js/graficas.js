@@ -13,12 +13,36 @@
 const GRAFICAS = (function () {
 
   /* ---------- Colores y tipografía, tomados del diseño ---------- */
-  const ACENTO   = '#B4512B';
-  const RELLENO  = 'rgba(180, 81, 43, 0.10)';
-  const REJILLA  = '#EFE2D5';
-  const APAGADO  = '#6E635B';
-  const TINTA    = '#241E1A';
-  const FUENTE   = "'DM Sans', system-ui, sans-serif";
+
+  /*
+     Los colores se leen de las variables CSS cada vez que se dibuja,
+     en lugar de estar escritos aquí. Así las gráficas siguen al modo
+     claro u oscuro igual que el resto de la app. Antes estaban fijos
+     para el tema claro y en modo oscuro la rejilla salía blanca.
+  */
+  function colores() {
+    const css = getComputedStyle(document.body);
+    const leer = function (nombre) { return css.getPropertyValue(nombre).trim(); };
+    const acento = leer('--acento');
+    return {
+      acento:  acento,
+      relleno: conTransparencia(acento, 0.12),
+      rejilla: leer('--linea'),
+      apagado: leer('--apagado'),
+      tinta:   leer('--tinta'),
+      fondo:   leer('--superficie'),
+      texto:   leer('--bg')
+    };
+  }
+
+  /** '#B4512B' + 0.12 → 'rgba(180, 81, 43, 0.12)' */
+  function conTransparencia(hex, alfa) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + alfa + ')';
+  }
+
+  const FUENTE = "'DM Sans', system-ui, sans-serif";
 
   let periodoDias = 42;              // el botón "6 semanas" viene activo
   let deporteElegido = '';           // vacío = todos los deportes
@@ -38,7 +62,7 @@ const GRAFICAS = (function () {
       ctx.moveTo(x, gráfica.chartArea.top);
       ctx.lineTo(x, gráfica.chartArea.bottom);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#D8C3B0';
+      ctx.strokeStyle = colores().apagado;
       ctx.stroke();
       ctx.restore();
     }
@@ -53,6 +77,8 @@ const GRAFICAS = (function () {
     // si ya había una, la destruimos antes de volver a dibujar.
     if (instancias[idCanvas]) instancias[idCanvas].destroy();
 
+    const C = colores();
+
     instancias[idCanvas] = new Chart(canvas, {
       type: 'line',
       data: {
@@ -60,15 +86,17 @@ const GRAFICAS = (function () {
         datasets: [{
           label: titulo,
           data: valores,
-          borderColor: ACENTO,
-          backgroundColor: RELLENO,
+          borderColor: C.acento,
+          backgroundColor: C.relleno,
           borderWidth: 2,
-          pointBackgroundColor: ACENTO,
-          pointBorderColor: '#FFFFFF',
+          pointBackgroundColor: C.acento,
+          pointBorderColor: C.fondo,
           pointBorderWidth: 2,
           pointRadius: 5,
           pointHoverRadius: 7,
           tension: 0.25,
+          // Curva suave que nunca rebasa los datos: no inventa un 5.3 entre un 5 y un 4.
+          cubicInterpolationMode: 'monotone',
           fill: true
         }]
       },
@@ -80,7 +108,9 @@ const GRAFICAS = (function () {
         plugins: {
           legend: { display: false },     // una sola serie: la leyenda sobra
           tooltip: {
-            backgroundColor: TINTA,
+            backgroundColor: C.tinta,
+            titleColor: C.texto,
+            bodyColor: C.texto,
             titleFont: { family: FUENTE, size: 12 },
             bodyFont: { family: FUENTE, size: 13, weight: '700' },
             padding: 10,
@@ -96,19 +126,22 @@ const GRAFICAS = (function () {
           y: {
             min: 0,
             max: maximo,
-            ticks: { stepSize: paso, color: APAGADO, font: { family: FUENTE, size: 11 } },
-            grid: { color: REJILLA, drawTicks: false },
+            ticks: { stepSize: paso, color: C.apagado, font: { family: FUENTE, size: 11 } },
+            grid: { color: C.rejilla, drawTicks: false },
             border: { display: false }
           },
           x: {
+            // Medio espacio a cada lado: el primer y el último punto no
+            // se enciman con los números del eje.
+            offset: true,
             ticks: {
-              color: APAGADO,
+              color: C.apagado,
               font: { family: FUENTE, size: 11 },
               maxRotation: 0,
               autoSkipPadding: 14
             },
             grid: { display: false },
-            border: { color: REJILLA }
+            border: { color: C.rejilla }
           }
         }
       },

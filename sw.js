@@ -25,7 +25,7 @@
    agregan o quitan archivos de la lista.
    ============================================================ */
 
-const VERSION = 'kairos-v15';
+const VERSION = 'kairos-v16';
 
 // Los archivos sin los cuales la app no puede arrancar.
 const ARCHIVOS = [
