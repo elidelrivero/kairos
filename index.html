@@ -90,9 +90,9 @@
       </header>
 
       <article class="tarjeta bloque-chico">
-        <span class="etiqueta">Frase del día</span>
-        <p class="cita">Todo lo puedo en Cristo que me fortalece.</p>
-        <span class="texto-apagado texto-chico">Filipenses 4:13</span>
+        <span class="etiqueta" id="inicio-etiqueta-dia">Frase del día</span>
+        <p class="cita" id="inicio-frase-dia">Compito con calma, no con miedo.</p>
+        <span class="texto-apagado texto-chico" id="inicio-cita-dia" hidden></span>
       </article>
 
       <!-- Solo aparece si dejaste un check-in sin su reflexión -->
@@ -241,13 +241,30 @@
         <p class="cita" id="rutina-frase">Juego con calma, no con miedo.</p>
       </article>
 
-      <article class="tarjeta tarjeta--noche fila">
-        <div class="fila__texto">
-          <span class="fila__titulo">Momento de oración</span>
-          <span class="texto-apagado texto-chico" id="oracion-sub">30 segundos en silencio</span>
-        </div>
-        <button class="btn btn--chico" type="button" id="oracion-boton">Iniciar</button>
-      </article>
+      <!-- Todo este bloque solo existe si el módulo de fe está activo -->
+      <div id="bloque-fe" hidden>
+        <article class="tarjeta tarjeta--noche">
+          <span class="etiqueta">Versículo de hoy</span>
+          <p class="cita" id="rutina-versiculo"></p>
+          <span class="texto-apagado texto-chico" id="rutina-versiculo-cita"></span>
+        </article>
+
+        <article class="tarjeta tarjeta--noche oracion">
+          <div class="fila">
+            <div class="fila__texto">
+              <span class="fila__titulo">Momento de oración</span>
+              <span class="texto-apagado texto-chico" id="oracion-sub">Tres pasos · 45 segundos</span>
+            </div>
+            <button class="btn btn--chico" type="button" id="oracion-boton">Iniciar</button>
+          </div>
+
+          <!-- Los tres pasos guiados, visibles mientras corre -->
+          <div class="oracion__pasos" id="oracion-pasos" hidden aria-live="polite">
+            <span class="etiqueta" id="oracion-paso-nombre"></span>
+            <p id="oracion-paso-texto"></p>
+          </div>
+        </article>
+      </div>
 
       <div class="empuje"></div>
       <a class="btn btn--claro" href="#/inicio">Estoy listo</a>

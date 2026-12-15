@@ -590,3 +590,21 @@ p { margin: 0; }
 /* La invitación a escribir frases propias */
 .invitacion { border-style: dashed; }
 .invitacion p { margin: 6px 0 8px; font-weight: 500; }
+
+/* Encabezado de cada grupo de frases */
+.grupo-frases {
+  list-style: none;
+  margin: 10px 0 2px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--acento);
+}
+.grupo-frases:first-child { margin-top: 0; }
+
+/* Los tres pasos de la oración guiada */
+.oracion { display: flex; flex-direction: column; gap: 14px; }
+.oracion .fila { display: flex; align-items: center; gap: 12px; }
+.oracion__pasos {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.oracion__pasos p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; }

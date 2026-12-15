@@ -179,10 +179,16 @@ const DB = (function () {
     });
   }
 
-  /** La primera vez que se abre la app, sembramos unas frases de ejemplo. */
+  /*
+     Siembra las frases de respaldo, las que no son de ningún deporte.
+     Solo hacen falta cuando el deporte del usuario no está en el
+     catálogo: si practica básquetbol, ya recibió los mismos temas
+     dichos en lenguaje de básquetbol y estas sobrarían.
+  */
   function sembrarFrases() {
     return listar('frases').then(function (frases) {
-      if (frases.length > 0) return frases;
+      const yaHayGenericas = frases.some(function (frase) { return !frase.deporte; });
+      if (yaHayGenericas) return frases;
 
       const siembra = FRASES_INICIALES.map(function (texto) {
         return crear('frases', {

@@ -279,7 +279,13 @@ function nombreBonito(deporte) {
  */
 function sembrarFrasesDe(deporte) {
   const frasesNuevas = CATALOGO.frasesDe(deporte);
-  if (frasesNuevas.length === 0) return Promise.resolve(0);
+
+  // Deporte fuera del catálogo: no inventamos frases suyas, pero sí nos
+  // aseguramos de que existan las de respaldo para que la rutina nunca
+  // se quede en blanco. La invitación de la pantalla Frases hace el resto.
+  if (frasesNuevas.length === 0) {
+    return DB.sembrarFrases().then(function () { return 0; });
+  }
 
   return DB.listar('frases').then(function (frases) {
     const yaTiene = frases.some(function (frase) { return frase.deporte === deporte; });
@@ -912,10 +918,41 @@ function pintarFrases() {
   }).then(function (frases) {
     lista.innerHTML = '';
     vacio.hidden = frases.length > 0;
-    frases.forEach(function (frase) {
-      lista.appendChild(tarjetaFrase(frase));
-    });
+    pintarListaFrases(lista, frases);
     pintarInvitacion(frases);
+  });
+}
+
+/*
+   Con siete frases por deporte la lista se alarga rápido, así que se
+   agrupa: primero las de cada deporte y al final las que sirven para
+   todos. Con un solo deporte no se ponen encabezados, porque no habría
+   nada que separar.
+*/
+function pintarListaFrases(lista, frases) {
+  const grupos = [];
+
+  deportesActuales.forEach(function (deporte) {
+    const suyas = frases.filter(function (f) { return f.deporte === deporte; });
+    if (suyas.length > 0) grupos.push({ titulo: deporte, frases: suyas });
+  });
+
+  const generales = frases.filter(function (f) {
+    return !f.deporte || deportesActuales.indexOf(f.deporte) === -1;
+  });
+  if (generales.length > 0) grupos.push({ titulo: 'Para todos', frases: generales });
+
+  const conEncabezados = grupos.length > 1;
+
+  grupos.forEach(function (grupo) {
+    if (conEncabezados) {
+      const encabezado = nodo('li', 'grupo-frases', grupo.titulo);
+      encabezado.setAttribute('role', 'presentation');
+      lista.appendChild(encabezado);
+    }
+    grupo.frases.forEach(function (frase) {
+      lista.appendChild(tarjetaFrase(frase, !conEncabezados));
+    });
   });
 }
 
@@ -944,14 +981,18 @@ function pintarInvitacion(frases) {
     'Todavía no tienes frases para ' + nombres + '.';
 }
 
-function tarjetaFrase(frase) {
+function tarjetaFrase(frase, conInsignia) {
   const item = nodo('li', 'tarjeta frase-item');
 
   const texto = nodo('div', 'frase-item__cuerpo');
   texto.appendChild(nodo('p', 'frase-item__texto', frase.texto));
 
-  const insignia = insigniaDeporte(frase.deporte);
-  if (insignia) texto.appendChild(insignia);
+  // Bajo un encabezado de grupo la etiqueta sobraría: el encabezado
+  // ya dice de qué deporte son todas las tarjetas que vienen abajo.
+  if (conInsignia !== false) {
+    const insignia = insigniaDeporte(frase.deporte);
+    if (insignia) texto.appendChild(insignia);
+  }
 
   item.appendChild(texto);
 
@@ -1052,7 +1093,30 @@ function pintarRutina() {
     destino.textContent = alAzar.texto;
   });
 
+  pintarBloqueFe();
   detenerRutina();   // siempre se entra con la rutina en reposo
+}
+
+/*
+   El módulo de fe es opcional y hasta ahora el interruptor no hacía
+   nada: la oración salía estuviera encendido o apagado. Aquí se
+   respeta de verdad, que es lo que pide el RF05 y lo que pidieron las
+   cuatro personas de la encuesta que aceptaron el módulo "solo si es
+   opcional".
+*/
+function pintarBloqueFe() {
+  const bloque = document.getElementById('bloque-fe');
+  if (!bloque) return;
+
+  DB.leerPerfil().then(function (perfil) {
+    const activo = !perfil || perfil.fe !== false;
+    bloque.hidden = !activo;
+    if (!activo) return;
+
+    const versiculo = CATALOGO.versiculoDelDia();
+    document.getElementById('rutina-versiculo').textContent = versiculo.texto;
+    document.getElementById('rutina-versiculo-cita').textContent = versiculo.cita;
+  });
 }
 
 AL_MOSTRAR.rutina = pintarRutina;
@@ -1152,7 +1216,6 @@ function iniciarRespiracion() {
 
 /* ---------- El momento de oración ---------- */
 
-const SEGUNDOS_ORACION = 30;
 
 function detenerOracion() {
   clearInterval(oracionReloj);
@@ -1160,34 +1223,72 @@ function detenerOracion() {
 
   const boton = document.getElementById('oracion-boton');
   const sub = document.getElementById('oracion-sub');
+  const pasos = document.getElementById('oracion-pasos');
   if (!boton) return;
 
   boton.textContent = 'Iniciar';
-  sub.textContent = '30 segundos en silencio';
+  sub.textContent = 'Tres pasos · 45 segundos';
+  if (pasos) pasos.hidden = true;
 }
 
+/*
+   La oración guiada. Antes era un cronómetro en blanco de 30 segundos,
+   que no le sirve a quien no sabe por dónde empezar. Ahora son tres
+   pasos —agradecer, soltar el resultado, pedir— y cada uno aparece en
+   pantalla con su indicación.
+
+   Importante: no son oraciones para repetir, sino indicaciones para que
+   cada quien ore con sus propias palabras.
+*/
 function iniciarOracion() {
   const boton = document.getElementById('oracion-boton');
   const sub = document.getElementById('oracion-sub');
+  const pasos = document.getElementById('oracion-pasos');
+  const nombre = document.getElementById('oracion-paso-nombre');
+  const texto = document.getElementById('oracion-paso-texto');
   if (!boton) return;
 
-  let restante = SEGUNDOS_ORACION;
-  boton.textContent = 'Detener';
-  sub.textContent = restante + ' segundos';
+  const GUIA = CATALOGO.pasosOracion;
+  let paso = 0;
+  let restante = 0;
 
-  oracionReloj = setInterval(function () {
+  boton.textContent = 'Detener';
+  if (pasos) pasos.hidden = false;
+
+  function comenzarPaso() {
+    const actual = GUIA[paso];
+    restante = actual.segundos;
+    nombre.textContent = actual.nombre;
+    texto.textContent = actual.texto;
+    sub.textContent = 'Paso ' + (paso + 1) + ' de ' + GUIA.length + ' · ' + restante + ' segundos';
+  }
+
+  function tic() {
     restante--;
 
     if (restante > 0) {
-      sub.textContent = restante + (restante === 1 ? ' segundo' : ' segundos');
+      sub.textContent = 'Paso ' + (paso + 1) + ' de ' + GUIA.length + ' · ' +
+                        restante + (restante === 1 ? ' segundo' : ' segundos');
       return;
     }
 
-    clearInterval(oracionReloj);
-    oracionReloj = null;
-    boton.textContent = 'Iniciar';
-    sub.textContent = 'Amén. Que juegues en paz.';
-  }, 1000);
+    paso++;
+
+    if (paso >= GUIA.length) {
+      clearInterval(oracionReloj);
+      oracionReloj = null;
+      boton.textContent = 'Iniciar';
+      sub.textContent = 'Amén. Que compitas en paz.';
+      nombre.textContent = 'Listo';
+      texto.textContent = 'Ya puedes salir a competir.';
+      return;
+    }
+
+    comenzarPaso();
+  }
+
+  comenzarPaso();
+  oracionReloj = setInterval(tic, 1000);
 }
 
 /** Deja la pantalla de rutina en reposo (al entrar y al salir). */
@@ -1234,6 +1335,7 @@ function pintarInicio() {
       saludo.textContent = 'Hola de nuevo, ' + perfil.nombre;
     }
     pintarAvatar(document.getElementById('inicio-avatar'), perfil);
+    pintarTarjetaDelDia(perfil);
   });
 
   DB.listarSesiones().then(function (sesiones) {
@@ -1277,6 +1379,38 @@ function pintarFecha() {
    siguen apareciendo aunque el usuario haya restaurado un respaldo o
    limpiado el navegador.
 */
+/*
+   La tarjeta de arriba del Inicio estaba escrita a mano en el HTML:
+   siempre el mismo versículo, aunque el usuario tuviera apagado el
+   módulo de fe. Ahora depende de él: con fe activa muestra el
+   versículo del día; sin ella, una de sus propias frases de enfoque.
+*/
+function pintarTarjetaDelDia(perfil) {
+  const etiqueta = document.getElementById('inicio-etiqueta-dia');
+  const frase = document.getElementById('inicio-frase-dia');
+  const cita = document.getElementById('inicio-cita-dia');
+  if (!frase) return;
+
+  if (!perfil || perfil.fe !== false) {
+    const versiculo = CATALOGO.versiculoDelDia();
+    etiqueta.textContent = 'Versículo del día';
+    frase.textContent = versiculo.texto;
+    cita.textContent = versiculo.cita;
+    cita.hidden = false;
+    return;
+  }
+
+  etiqueta.textContent = 'Frase del día';
+  cita.hidden = true;
+
+  DB.listar('frases').then(function (frases) {
+    if (frases.length === 0) return;
+    // Una por día, igual que el versículo: estable durante la jornada.
+    const dia = Math.floor(Date.now() / 86400000);
+    frase.textContent = frases[dia % frases.length].texto;
+  });
+}
+
 function pintarPendiente(sesiones) {
   const tarjeta = document.getElementById('inicio-pendiente');
   const generico = document.getElementById('inicio-reflexionar');
@@ -1451,8 +1585,9 @@ function iniciar() {
 
   // Sembramos las frases de ejemplo y decidimos dónde abrir la app:
   // si ya hay perfil, directo al inicio; si no, en la pantalla de perfil.
-  DB.sembrarFrases()
-    .then(cargarDeportes)
+  // Las frases ya no se siembran aquí: dependen del deporte, y el
+  // deporte se conoce hasta que el usuario crea su perfil.
+  cargarDeportes()
     .then(DB.leerPerfil)
     .then(function (perfil) {
       if (perfil && !window.location.hash) {
