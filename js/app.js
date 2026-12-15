@@ -649,7 +649,26 @@ function registrarServiceWorker() {
  */
 function activarBotonInstalar() {
   const boton = document.getElementById('btn-instalar');
+  const guiaIOS = document.getElementById('guia-ios');
   if (!boton) return;
+
+  // ¿Ya está instalada? Entonces no hay nada que ofrecer.
+  const yaInstalada =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true;          // esta propiedad solo existe en iOS
+
+  if (yaInstalada) return;
+
+  // iPhone y iPad no disparan el evento de instalación: en Safari la
+  // única vía es Compartir > Añadir a pantalla de inicio. Como no hay
+  // forma de abrir ese menú desde la página, mostramos las instrucciones.
+  const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (esIOS && guiaIOS) {
+    guiaIOS.hidden = false;
+    return;
+  }
 
   let invitacion = null;
 
