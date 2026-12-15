@@ -631,10 +631,24 @@ function activarRangoRendimiento() {
 function registrarServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
 
+  // Cuando sube la VERSION de sw.js, el service worker nuevo entra en
+  // servicio pero la página ya cargó los archivos viejos desde la caché.
+  // Al detectar el relevo, recargamos una sola vez para quedar al día.
+  // Sin esto, los cambios tardan dos visitas en aparecer y uno jura
+  // que el despliegue falló.
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (recargando) return;
+    recargando = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js')
       .then(function (registro) {
         console.log('Service worker listo. Alcance:', registro.scope);
+        // Buscar actualizaciones cada vez que se abre la app.
+        registro.update();
       })
       .catch(function (error) {
         console.warn('No se pudo registrar el service worker:', error);
@@ -667,6 +681,15 @@ function activarBotonInstalar() {
 
   if (esIOS && guiaIOS) {
     guiaIOS.hidden = false;
+
+    // En un dispositivo nuevo la app abre en la pantalla de perfil, no en
+    // el inicio. Si es el caso, movemos la guía ahí para que se vea desde
+    // el primer momento.
+    DB.leerPerfil().then(function (perfil) {
+      if (perfil) return;
+      const referencia = document.querySelector('#perfil .empuje');
+      if (referencia) referencia.parentNode.insertBefore(guiaIOS, referencia);
+    });
     return;
   }
 
