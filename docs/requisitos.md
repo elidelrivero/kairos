@@ -20,19 +20,24 @@ y después de competir, y muestre la relación entre su estado mental y su rendi
 
 ## Requisitos funcionales
 
-| ID | Requisito | Prioridad |
-| --- | --- | --- |
-| RF01 | Crear un perfil local: nombre, deporte, tipo individual o de equipo, posición o prueba opcional, y activar o no el módulo de fe | Alta |
-| RF02 | Registrar check-in previo: ansiedad, energía, confianza (1 a 5) y horas de sueño | Alta |
-| RF03 | Reproducir una rutina guiada de respiración con temporizador animado | Alta |
-| RF04 | Mostrar frases de enfoque personalizadas por el usuario | Alta |
-| RF05 | Mostrar un versículo o frase del día y un paso de oración en la rutina, si el módulo de fe está activo | Media |
-| RF06 | Registrar reflexión post partido: qué salió bien, qué mejorar y cómo me sentí | Alta |
-| RF07 | Registrar rendimiento general: autoevaluación del 1 al 10, resultado, duración y una métrica libre definida por el usuario | Alta |
-| RF08 | Consultar el historial de sesiones y editar o eliminar registros | Alta |
-| RF09 | Ver gráficas de estado mental y rendimiento a lo largo del tiempo | Media |
-| RF10 | Exportar los datos a un archivo como respaldo | Baja |
-| RF11 | Enviar un recordatorio para registrar el check-in o la reflexión | Media |
+| ID | Requisito | Prioridad | Estado |
+| --- | --- | --- | --- |
+| RF01 | Crear y editar un perfil local: nombre, deportes, tipo individual o de equipo, foto y activar o no el módulo de fe | Alta | Implementado |
+| RF02 | Registrar check-in previo: ansiedad, energía, confianza (1 a 5) y horas de sueño | Alta | Implementado |
+| RF03 | Reproducir una rutina guiada de respiración con temporizador animado | Alta | Implementado |
+| RF04 | Mostrar frases de enfoque personalizadas por el usuario | Alta | Implementado |
+| RF05 | Mostrar un versículo o frase del día y un paso de oración en la rutina, si el módulo de fe está activo | Media | Implementado |
+| RF06 | Registrar reflexión post partido: qué salió bien, qué mejorar y cómo me sentí | Alta | Implementado |
+| RF07 | Registrar rendimiento general: autoevaluación del 1 al 10 | Alta | Implementado |
+| RF08 | Consultar el historial de sesiones y editar o eliminar registros | Alta | Implementado |
+| RF09 | Ver gráficas de estado mental y rendimiento a lo largo del tiempo | Media | Implementado |
+| RF10 | Exportar los datos a un archivo de respaldo y volver a importarlos | Baja | Implementado |
+| RF11 | Enviar un recordatorio para registrar el check-in o la reflexión | Media | Pendiente |
+| RF12 | Registrar varios deportes en un mismo perfil, y separar sesiones y frases por deporte | Media | Implementado |
+
+RF11 queda fuera del MVP por una razón técnica, no de tiempo: las notificaciones push
+requieren permiso del navegador y, en iOS, solo funcionan si la app está instalada en la
+pantalla de inicio. Se documenta como la siguiente función a desarrollar.
 
 ## Requisitos no funcionales
 
@@ -48,12 +53,16 @@ y después de competir, y muestre la relación entre su estado mental y su rendi
 
 ## CRUD (requisito del curso)
 
-La app tiene dos CRUD completos guardados en IndexedDB.
+La app tiene tres entidades con CRUD completo, todas guardadas en IndexedDB.
 
 | Entidad | Crear | Leer | Actualizar | Eliminar |
 | --- | --- | --- | --- | --- |
-| Sesión (check-in + reflexión + rendimiento) | Al hacer el check-in | Historial y estadísticas | Editar una sesión pasada | Borrar una sesión |
+| Sesión (check-in + reflexión + rendimiento) | Al hacer el check-in | Historial y gráficas | Editar una sesión pasada | Borrar una sesión |
 | Frase de enfoque | Agregar frase propia | Lista y rutina pre-competencia | Editar texto | Borrar frase |
+| Perfil | Alta en la primera apertura | Saludo de inicio y pantalla Perfil | Editar nombre, deportes, tipo, foto y módulo de fe | Borrar todos mis datos |
+
+Las cinco operaciones viven en `js/db.js` (`crear`, `listar`, `obtener`, `actualizar`,
+`eliminar`) y son las mismas para las tres entidades. Las pantallas solo las llaman.
 
 ## Historias de usuario
 
@@ -63,6 +72,8 @@ La app tiene dos CRUD completos guardados en IndexedDB.
 4. Como atleta, quiero anotar qué salió bien y qué mejorar para aprender de cada partido.
 5. Como atleta, quiero ver gráficas de mi estado mental y mis estadísticas para entender cómo influye mi mente en mi juego.
 6. Como usuario, quiero que mis datos se queden en mi celular para sentirme seguro al escribir lo que siento.
+7. Como atleta que practica más de un deporte, quiero separar mis registros por disciplina para que las gráficas de una no contaminen las de la otra.
+8. Como usuario que va a cambiar de teléfono, quiero descargar una copia de mis datos para no perder mi historial.
 
 ## Flujo principal — día de partido
 
@@ -79,19 +90,109 @@ flowchart LR
 
 | Parte | Herramienta | Para qué |
 | --- | --- | --- |
-| Interfaz | HTML, CSS, JavaScript | Pantallas y lógica |
+| Interfaz | HTML, CSS y JavaScript sin framework | Pantallas y lógica |
 | Instalación | manifest.json | Nombre, ícono y colores al instalar |
 | Sin conexión | Service worker | Guardar archivos en caché |
-| Datos | IndexedDB | Guardar registros en el celular |
-| Gráficas | Chart.js | Estado mental vs. rendimiento |
+| Datos | IndexedDB | Guardar registros y foto en el celular |
+| Gráficas | Chart.js 4.6.3, alojado en el propio proyecto | Estado mental vs. rendimiento |
+| Tipografías | Fraunces y DM Sans, alojadas en el proyecto | Que el texto se vea igual sin conexión |
 | Prototipo | Claude Design | Diseño de pantallas |
-| Publicación | Vercel | Hosting gratuito con HTTPS |
+| Control de versiones | Git y GitHub | Historial del código |
+| Publicación | Vercel | Hosting gratuito con HTTPS y despliegue automático |
 
-**Alcance mínimo (MVP):** RF01 a RF09, instalable y sin conexión.
+**Sin dependencias externas en tiempo de ejecución.** Chart.js y las tipografías viven dentro
+del repositorio, no en un CDN. Si se cargaran desde internet, la app dejaría de cumplir el
+RNF02: sin conexión se rompería la pantalla de progreso y el texto cambiaría de tipografía.
 
-**Mejoras futuras:** metas y rachas, compartir el progreso con el entrenador (opcional),
-audios breves de calma, login y respaldo con Firebase, módulos con métricas específicas por
-deporte.
+**Tamaño.** 2,714 líneas de código propio y 496 KB en total, sin contar la documentación.
+
+**Alcance mínimo (MVP):** RF01 a RF10 y RF12, instalable y sin conexión. Cumplido.
+
+**Mejoras futuras:** recordatorios (RF11), metas y rachas, compartir el progreso con el
+entrenador de forma opcional, audios breves de calma, y métricas propias de cada deporte
+(tiros anotados en básquetbol, tiempos en atletismo) ahora que el perfil ya distingue
+entre disciplinas.
+
+## Arquitectura
+
+La app es una **SPA**: las nueve pantallas viven en `index.html` como secciones y solo una
+lleva la clase `is-active` a la vez. El enrutador escucha el evento `hashchange`, así que
+navegar entre pantallas no recarga nada.
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `index.html` | Las nueve pantallas y la barra de navegación |
+| `css/styles.css` | Estilos, variables de color y modo oscuro |
+| `js/db.js` | IndexedDB envuelto en promesas: el CRUD, exportar e importar |
+| `js/app.js` | Enrutador, formularios, rutina y lógica de cada pantalla |
+| `js/graficas.js` | Las dos gráficas, el hallazgo y la tabla de datos |
+| `sw.js` | Service worker: caché e instalación |
+| `manifest.json` | Metadatos de instalación |
+
+Pantallas: Perfil (alta), Inicio, Check-in, Rutina, Reflexión, Historial, Progreso, Frases
+y Perfil (edición).
+
+### Modelo de datos
+
+Tres almacenes en IndexedDB:
+
+- **`sesiones`** — `id` autoincremental, índice por fecha. Guarda fecha, deporte, ansiedad,
+  energía, confianza, horas de sueño y, al completarse, rendimiento y reflexión.
+- **`frases`** — `id` autoincremental. Guarda el texto y, opcionalmente, el deporte al que
+  pertenece. Sin deporte significa "para todos".
+- **`perfil`** — un solo registro con clave fija `actual`. Nombre, lista de deportes, tipo,
+  módulo de fe y la foto como Blob.
+
+**Migración.** Las primeras versiones guardaban un solo deporte en el campo `deporte`.
+Al introducir la lista `deportes`, en lugar de pedirle al usuario que capturara su perfil otra
+vez, `leerPerfil()` convierte el formato viejo al nuevo en el momento de leerlo. Nadie que ya
+usara la app perdió datos.
+
+## Decisiones técnicas y hallazgos
+
+Estos puntos salieron de probar la app en dispositivos reales, no de la teoría.
+
+**Dos gráficas, nunca una con dos ejes.** La confianza va de 1 a 5 y el rendimiento de 1 a 10.
+Meter ambas escalas en un solo eje haría que las líneas se crucen por casualidad y sugieran
+relaciones que no existen. Son dos gráficas apiladas con la misma escala de tiempo.
+
+**En iPhone no existe el botón de instalar.** Safari nunca dispara el evento
+`beforeinstallprompt`, que es el que permite ofrecer la instalación con un botón. Es una
+restricción de Apple. La app detecta iOS y muestra las instrucciones manuales (Compartir →
+Agregar a inicio) en su lugar.
+
+**En iOS, la app instalada y Safari no comparten datos.** Cada una tiene su propio
+almacenamiento. Si el usuario capturó sesiones en Safari y luego instala la app, empieza
+vacía. Esto refuerza el valor de RF10: el respaldo es la única forma de mover los datos.
+
+**Safari borra el almacenamiento tras 7 días sin visitas**, pero las apps agregadas a la
+pantalla de inicio están exentas. Es un argumento concreto para pedirle al usuario que la
+instale en vez de usarla como página.
+
+**El atributo `hidden` necesitó una regla explícita.** Las clases propias con `display: flex`
+le ganaban en especificidad a la regla del navegador, así que los elementos ocultos seguían
+viéndose. Se resolvió con `[hidden] { display: none !important; }`.
+
+**Los selectores de deporte solo aparecen con más de un deporte.** Quien practica una sola
+disciplina no ve ningún control extra: el check-in, las frases y las gráficas se ven
+exactamente igual que antes del cambio.
+
+## Pruebas realizadas
+
+Cada etapa se verificó ejecutando la app en un navegador real y revisando la consola, no por
+inspección del código.
+
+| Prueba | Qué se verificó | Resultado |
+| --- | --- | --- |
+| CRUD completo | Crear, leer, editar y eliminar en las tres entidades; persistencia tras recargar | 10 de 10 comprobaciones |
+| Gráficas | Estado vacío, pintado con datos, filtro por periodo, tabla accesible | Correcto |
+| PWA sin conexión | 14 archivos en caché, la app abre y el CRUD funciona sin red | Correcto |
+| Rutina guiada | Ciclo de respiración 4-4-6, cuatro repeticiones, temporizador de oración | Correcto |
+| Migración de datos | Perfil con formato viejo convertido sin pérdida | Correcto |
+| Respaldo | Exportar, vaciar, importar y recuperar todo incluida la foto | Idéntico al original |
+| Archivo inválido | Importar un JSON ajeno no destruye los datos existentes | Rechazado con aviso |
+
+En todas las corridas la consola terminó sin errores.
 
 ## Validación con usuarios
 

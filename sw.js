@@ -14,7 +14,7 @@
    Para que el navegador note un cambio, hay que subir la VERSION.
    ============================================================ */
 
-const VERSION = 'kairos-v7';
+const VERSION = 'kairos-v9';
 
 // Los archivos sin los cuales la app no puede arrancar.
 const ARCHIVOS = [
@@ -22,6 +22,7 @@ const ARCHIVOS = [
   './index.html',
   './manifest.json',
   './css/styles.css',
+  './js/catalogo.js',
   './js/db.js',
   './js/app.js',
   './js/graficas.js',

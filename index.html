@@ -24,6 +24,10 @@
 </head>
 <body>
 
+<!-- En el celular este marco no se nota; en una computadora es lo que
+     sostiene la app con forma de teléfono en medio de la pantalla. -->
+<div class="marco">
+
 <main id="app">
 
   <!-- ============ 1 · PERFIL ============ -->
@@ -53,19 +57,6 @@
           <input class="input" type="text" id="perfil-deporte" name="deporte" placeholder="Basketball, natación, futbol…" required>
         </div>
 
-        <fieldset class="campo">
-          <legend>Tipo de deporte</legend>
-          <div class="opciones">
-            <label class="opcion">
-              <input type="radio" name="tipo" value="individual">
-              <span>Individual</span>
-            </label>
-            <label class="opcion">
-              <input type="radio" name="tipo" value="equipo" checked>
-              <span>De equipo</span>
-            </label>
-          </div>
-        </fieldset>
 
         <div class="tarjeta fila">
           <div class="fila__texto">
@@ -104,6 +95,15 @@
         <span class="texto-apagado texto-chico">Filipenses 4:13</span>
       </article>
 
+      <!-- Solo aparece si dejaste un check-in sin su reflexión -->
+      <a class="cta cta--pendiente" id="inicio-pendiente" href="#/reflexion" hidden>
+        <span class="cta__texto">
+          <strong>Te falta cerrar una sesión</strong>
+          <span id="inicio-pendiente-detalle">Cuéntame cómo te fue</span>
+        </span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+
       <a class="cta" href="#/checkin">
         <span class="cta__texto">
           <strong>Voy a competir</strong>
@@ -112,7 +112,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
 
-      <a class="btn btn--suave" href="#/reflexion">Ya competí, quiero reflexionar</a>
+      <a class="btn btn--suave" id="inicio-reflexionar" href="#/reflexion">Ya competí, quiero reflexionar</a>
 
       <section class="bloque-chico">
         <h2 class="subtitulo">Tu semana</h2>
@@ -404,6 +404,16 @@
       <ul class="lista" id="lista-frases"></ul>
 
       <p class="vacio" id="frases-vacio">Aún no tienes frases. Agrega la primera arriba.</p>
+
+      <!-- Aparece cuando alguno de tus deportes se quedó sin frases -->
+      <article class="tarjeta invitacion" id="frases-invitacion" hidden>
+        <span class="etiqueta">Te faltan las tuyas</span>
+        <p id="frases-invitacion-texto"></p>
+        <span class="texto-apagado texto-chico">
+          Una frase tuya pesa más que cualquiera prestada: escríbela con las
+          palabras que de verdad te calman.
+        </span>
+      </article>
     </div>
   </section>
 
@@ -442,19 +452,6 @@
           </div>
         </div>
 
-        <fieldset class="campo">
-          <legend>Tipo de deporte</legend>
-          <div class="opciones">
-            <label class="opcion">
-              <input type="radio" name="tipo" value="individual">
-              <span>Individual</span>
-            </label>
-            <label class="opcion">
-              <input type="radio" name="tipo" value="equipo">
-              <span>De equipo</span>
-            </label>
-          </div>
-        </fieldset>
 
         <div class="tarjeta fila">
           <div class="fila__texto">
@@ -527,10 +524,13 @@
   </a>
 </nav>
 
+</div><!-- /marco -->
+
 <!-- Mensajes breves ("Frase guardada", "Sesión eliminada") -->
 <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
 
 <script src="js/vendor/chart.umd.min.js"></script>
+<script src="js/catalogo.js"></script>
 <script src="js/db.js"></script>
 <script src="js/app.js"></script>
 <script src="js/graficas.js"></script>

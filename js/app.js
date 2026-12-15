@@ -180,13 +180,13 @@ function activarPerfil() {
 
     const perfil = {
       nombre: formulario.nombre.value.trim(),
-      deportes: [formulario.deporte.value.trim()],
-      tipo: valorRadioTexto(formulario, 'tipo'),
+      deportes: [nombreBonito(formulario.deporte.value.trim())],
       fe: formulario.fe.checked
     };
 
     DB.guardarPerfil(perfil)
       .then(cargarDeportes)
+      .then(function () { return sembrarFrasesDe(perfil.deportes[0]); })
       .then(function () { irA('inicio'); })
       .catch(function (error) {
         console.error(error);
@@ -256,6 +256,46 @@ function llenarSelectDeportes(select, etiquetaTodos) {
 
   // Si lo que estaba elegido sigue existiendo, lo respetamos.
   if (elegido && deportesActuales.indexOf(elegido) !== -1) select.value = elegido;
+}
+
+/**
+ * Si el catálogo reconoce lo que escribió el usuario, devolvemos el
+ * nombre bien escrito. Así "box" se guarda como "Boxeo" y "basket"
+ * como "Básquetbol": las etiquetas y los avisos se ven decentes, y
+ * de paso dos formas de escribir el mismo deporte dejan de contar
+ * como deportes distintos. Si no está en el catálogo, se respeta
+ * tal cual lo escribió.
+ */
+function nombreBonito(deporte) {
+  const entrada = CATALOGO.buscar(deporte);
+  return entrada ? entrada.nombre : deporte;
+}
+
+/**
+ * Siembra las frases de arranque del deporte, si está en el catálogo.
+ * No vuelve a sembrar si ese deporte ya tiene frases: así, quitar y
+ * volver a agregar un deporte no llena la lista de duplicados.
+ * @returns {Promise<number>} cuántas frases agregó
+ */
+function sembrarFrasesDe(deporte) {
+  const frasesNuevas = CATALOGO.frasesDe(deporte);
+  if (frasesNuevas.length === 0) return Promise.resolve(0);
+
+  return DB.listar('frases').then(function (frases) {
+    const yaTiene = frases.some(function (frase) { return frase.deporte === deporte; });
+    if (yaTiene) return 0;
+
+    const siembra = frasesNuevas.map(function (texto) {
+      return DB.crear('frases', {
+        texto: texto,
+        deporte: deporte,
+        creada: new Date().toISOString(),
+        favorita: false
+      });
+    });
+
+    return Promise.all(siembra).then(function () { return frasesNuevas.length; });
+  });
 }
 
 /** La etiqueta que marca a qué deporte pertenece una sesión o una frase. */
@@ -334,7 +374,6 @@ function pintarAjustes() {
     perfil = perfil || {};
     formulario.nombre.value = perfil.nombre || '';
     formulario.fe.checked = perfil.fe !== false;
-    marcarRadioTexto(formulario, 'tipo', perfil.tipo || 'equipo');
 
     pintarAvatar(document.getElementById('ajustes-avatar'), perfil);
     document.getElementById('ajustes-quitar-foto').hidden = !perfil.foto;
@@ -388,13 +427,6 @@ function guardarDeportes(lista) {
     .then(pintarListaDeportes);
 }
 
-function marcarRadioTexto(formulario, nombre, valor) {
-  const radio = formulario.querySelector(
-    'input[name="' + nombre + '"][value="' + valor + '"]'
-  );
-  if (radio) radio.checked = true;
-}
-
 function activarAjustes() {
   const formulario = document.getElementById('form-ajustes');
   if (!formulario) return;
@@ -408,7 +440,6 @@ function activarAjustes() {
       // al momento, con sus propios botones.
       const actualizado = Object.assign({}, perfil, {
         nombre: formulario.nombre.value.trim(),
-        tipo: valorRadioTexto(formulario, 'tipo'),
         fe: formulario.fe.checked
       });
       return DB.guardarPerfil(actualizado).then(function () {
@@ -422,7 +453,7 @@ function activarAjustes() {
   const campoNuevo = document.getElementById('ajustes-deporte-nuevo');
 
   function agregarDeporte() {
-    const nombre = campoNuevo.value.trim();
+    const nombre = nombreBonito(campoNuevo.value.trim());
     if (!nombre) return;
 
     // Sin repetidos, sin importar mayúsculas.
@@ -434,10 +465,14 @@ function activarAjustes() {
       return;
     }
 
-    guardarDeportes(deportesActuales.concat([nombre])).then(function () {
-      campoNuevo.value = '';
-      avisar('Deporte agregado.');
-    });
+    guardarDeportes(deportesActuales.concat([nombre]))
+      .then(function () { return sembrarFrasesDe(nombre); })
+      .then(function (cuantas) {
+        campoNuevo.value = '';
+        avisar(cuantas > 0
+          ? 'Listo: te dejé ' + cuantas + ' frases de ' + nombre + '.'
+          : 'Deporte agregado. Escribe tus frases en la pestaña Frases.');
+      });
   }
 
   document.getElementById('ajustes-agregar-deporte')
@@ -880,7 +915,33 @@ function pintarFrases() {
     frases.forEach(function (frase) {
       lista.appendChild(tarjetaFrase(frase));
     });
+    pintarInvitacion(frases);
   });
+}
+
+/*
+   La app trae frases hechas para los deportes más comunes, pero no
+   para todos. Cuando un deporte se queda sin ninguna, en vez de
+   dejar el hueco callado se lo decimos al usuario y lo invitamos a
+   escribir las suyas, que para esto funcionan mejor.
+*/
+function pintarInvitacion(frases) {
+  const caja = document.getElementById('frases-invitacion');
+  if (!caja) return;
+
+  const huerfanos = deportesActuales.filter(function (deporte) {
+    return !frases.some(function (frase) { return frase.deporte === deporte; });
+  });
+
+  caja.hidden = huerfanos.length === 0;
+  if (huerfanos.length === 0) return;
+
+  const nombres = huerfanos.length === 1
+    ? huerfanos[0]
+    : huerfanos.slice(0, -1).join(', ') + ' y ' + huerfanos[huerfanos.length - 1];
+
+  document.getElementById('frases-invitacion-texto').textContent =
+    'Todavía no tienes frases para ' + nombres + '.';
 }
 
 function tarjetaFrase(frase) {
@@ -1176,6 +1237,8 @@ function pintarInicio() {
   });
 
   DB.listarSesiones().then(function (sesiones) {
+    pintarPendiente(sesiones);
+
     const hace7dias = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const semana = sesiones.filter(function (s) {
       return new Date(s.fecha).getTime() >= hace7dias;
@@ -1198,6 +1261,46 @@ function pintarFecha() {
     weekday: 'long', day: 'numeric', month: 'long'
   });
   destino.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/*
+   El check-in y la reflexión ocurren en momentos distintos del día, así
+   que tienen que ser dos pasos. El problema es acordarse del segundo:
+   si el usuario no vuelve, la sesión queda incompleta para siempre.
+
+   Por eso Inicio no ofrece siempre lo mismo. Cuando hay un check-in sin
+   cerrar, lo primero que se ve es ese pendiente, con su fecha y su
+   deporte, y el botón genérico de reflexionar se esconde para que haya
+   un solo camino evidente.
+
+   Las sesiones pendientes se buscan en la base, no en localStorage: así
+   siguen apareciendo aunque el usuario haya restaurado un respaldo o
+   limpiado el navegador.
+*/
+function pintarPendiente(sesiones) {
+  const tarjeta = document.getElementById('inicio-pendiente');
+  const generico = document.getElementById('inicio-reflexionar');
+  if (!tarjeta) return;
+
+  // listarSesiones ya las ordena de la más reciente a la más antigua.
+  const pendientes = sesiones.filter(function (s) { return !s.completa; });
+  const pendiente = pendientes[0];
+
+  tarjeta.hidden = !pendiente;
+  if (generico) generico.hidden = !!pendiente;
+  if (!pendiente) return;
+
+  const partes = [formatearFecha(pendiente.fecha)];
+  if (pendiente.deporte && variosDeportes()) partes.push(pendiente.deporte);
+  if (pendientes.length > 1) partes.push('y ' + (pendientes.length - 1) + ' más');
+
+  document.getElementById('inicio-pendiente-detalle').textContent =
+    partes.join(' · ') + ' · Cuéntame cómo te fue';
+
+  // Al tocarla, la reflexión completa ESA sesión en vez de crear otra.
+  tarjeta.onclick = function () {
+    localStorage.setItem(CLAVE_EN_CURSO, pendiente.id);
+  };
 }
 
 AL_MOSTRAR.inicio = pintarInicio;

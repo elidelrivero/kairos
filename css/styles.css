@@ -501,3 +501,92 @@ p { margin: 0; }
 .frase-item__cuerpo { flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 
 #progreso-campo-deporte { margin-top: 12px; }
+
+/* ---------- 13. SESIÓN PENDIENTE ---------- */
+
+/* Se distingue del botón naranja de "Voy a competir": es un recordatorio,
+   no la acción principal del día. */
+.cta--pendiente {
+  background: var(--noche);
+  margin-bottom: 12px;
+}
+.cta--pendiente:hover { background: #241C2D; }
+.cta--pendiente .cta__texto strong { font-size: 18px; }
+.cta--pendiente .cta__texto span { color: #C9BBD6; }
+
+/* ============================================================
+   14. VISTA EN COMPUTADORA
+   ============================================================
+
+   La app está pensada para el celular. En una pantalla ancha, una
+   columna de 480 px flotando sola se ve rota, y la barra inferior
+   se pega al fondo del navegador en lugar de a la app.
+
+   De 900 px en adelante la encerramos en un marco con forma de
+   teléfono, centrado sobre un fondo neutro. Abajo de ese ancho no
+   cambia nada: el celular sigue viéndose igual que siempre.
+   ============================================================ */
+
+@media (min-width: 900px) {
+
+  html, body { height: auto; }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 0;
+    background: #EFE4D8;
+  }
+
+  /* El fondo de atrás no cambia aunque la rutina ponga el tema oscuro */
+  body[data-tema="noche"] { background: #EFE4D8; }
+
+  .marco {
+    position: relative;          /* la tabbar se ancla aquí dentro */
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+    height: min(880px, calc(100dvh - 56px));
+    background: var(--bg);
+    border-radius: 38px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(51, 41, 63, 0.08),
+                0 28px 64px rgba(51, 41, 63, 0.22);
+  }
+
+  body[data-tema="noche"] .marco { background: var(--noche); }
+
+  /* El contenido se desplaza dentro del marco, no en la ventana */
+  #app {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .screen.is-active { max-width: none; min-height: 0; padding-bottom: 0; }
+  body:not(.con-tabbar) .screen.is-active { padding-bottom: 0; }
+
+  .screen__body { min-height: 0; padding-top: 32px; }
+  .screen__body:only-child { min-height: 100%; }
+
+  /* La barra deja de pegarse a la ventana y se pega al marco.
+     El margin: 0 de aquí es necesario: con el "margin: 0 auto" de la
+     regla base, dentro del marco se encogería hasta el centro. */
+  .tabbar {
+    position: static;
+    max-width: none;
+    margin: 0;
+    flex-shrink: 0;
+    padding-bottom: 12px;
+  }
+
+  /* El aviso flotante también se queda dentro del marco */
+  .aviso { bottom: 110px; }
+}
+
+/* La invitación a escribir frases propias */
+.invitacion { border-style: dashed; }
+.invitacion p { margin: 6px 0 8px; font-weight: 500; }

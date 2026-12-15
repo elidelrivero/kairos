@@ -25,12 +25,17 @@ const DB = (function () {
   // Los tres almacenes (el equivalente a las "tablas" de SQL).
   const ALMACENES = ['sesiones', 'frases', 'perfil'];
 
-  // Frases con las que arranca la app la primera vez.
+  /*
+     Frases con las que arranca la app la primera vez. Van sin deporte,
+     o sea que le salen a cualquiera, así que tienen que servirle igual
+     a un basquetbolista y a un nadador: nada de "partido" ni de "tiro".
+     Las frases propias de cada disciplina viven en catalogo.js.
+  */
   const FRASES_INICIALES = [
-    'Juego con calma, no con miedo.',
-    'Un error no define el partido.',
+    'Compito con calma, no con miedo.',
+    'Un error no define mi día.',
     'Esfuérzate y sé valiente.',
-    'Mi trabajo es el siguiente tiro.'
+    'Lo único que controlo es lo que sigue.'
   ];
 
   let conexion = null; // se abre una sola vez y se reutiliza
