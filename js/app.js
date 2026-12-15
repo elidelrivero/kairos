@@ -854,16 +854,17 @@ function activarReflexion() {
 
     // ¿Qué sesión estamos guardando?
     // a) una que estamos editando desde el historial
-    // b) la que se resolvió al entrar a la pantalla
-    // c) ninguna: el usuario nunca hizo el check-in de esta competencia
+    // b) la del check-in, resuelta al entrar a la pantalla
     const id = sesionEditando || sesionDeReflexion;
+    if (!id) {
+      reflexionDisponible(false);
+      return;
+    }
 
-    const guardado = id
-      ? DB.obtener('sesiones', id).then(function (sesion) {
-          if (!sesion) return DB.crear('sesiones', nuevaSesionSuelta(datos));
-          return DB.actualizar('sesiones', Object.assign(sesion, datos));
-        })
-      : DB.crear('sesiones', nuevaSesionSuelta(datos));
+    const guardado = DB.obtener('sesiones', id).then(function (sesion) {
+      if (!sesion) throw new Error('La sesión ya no existe.');
+      return DB.actualizar('sesiones', Object.assign(sesion, datos));
+    });
 
     guardado
       .then(function () {
@@ -878,15 +879,6 @@ function activarReflexion() {
         avisar('No se pudo guardar la sesión.');
       });
   });
-}
-
-/** Una sesión registrada sin haber pasado por el check-in. */
-function nuevaSesionSuelta(datos) {
-  return Object.assign({
-    fecha: new Date().toISOString(),
-    tipo: 'Competencia',
-    ansiedad: null, energia: null, confianza: null, sueno: null
-  }, datos);
 }
 
 /** Deja el formulario de reflexión como nuevo. */
@@ -932,11 +924,26 @@ function editarSesion(id) {
 */
 let sesionDeReflexion = null;
 
+/** Muestra el formulario o el aviso de "no hay competencia abierta". */
+function reflexionDisponible(si) {
+  document.getElementById('form-reflexion').hidden = !si;
+  document.getElementById('reflexion-titulo').hidden = !si;
+  document.getElementById('reflexion-sin-sesion').hidden = si;
+}
+
 AL_MOSTRAR.reflexion = function () {
-  if (sesionEditando) return;   // venimos del historial, ya está cargada
+  if (sesionEditando) {          // venimos del historial, ya está cargada
+    reflexionDisponible(true);
+    return;
+  }
 
   limpiarReflexion();
   sesionDeReflexion = null;
+
+  // Mientras se busca la sesión, no se enseña nada: así no parpadea
+  // un formulario que quizá no se pueda usar.
+  document.getElementById('form-reflexion').hidden = true;
+  document.getElementById('reflexion-sin-sesion').hidden = true;
 
   /*
      Orden de búsqueda:
@@ -953,8 +960,19 @@ AL_MOSTRAR.reflexion = function () {
       });
 
   buscar.then(function (sesion) {
-    if (!sesion || sesion.completa) return;
+    /*
+       Solo se reflexiona sobre una competencia que empezó con check-in.
+       Antes se podía reflexionar sin él, y cada toque al botón creaba
+       un registro suelto: sin ansiedad, sin confianza, sin sueño. Esos
+       registros no se pueden comparar con nada y ensuciaban las gráficas.
+    */
+    if (!sesion || sesion.completa) {
+      localStorage.removeItem(CLAVE_EN_CURSO);
+      reflexionDisponible(false);
+      return;
+    }
 
+    reflexionDisponible(true);
     sesionDeReflexion = sesion.id;
     localStorage.setItem(CLAVE_EN_CURSO, sesion.id);
 
@@ -1446,7 +1464,16 @@ function iniciarOracion() {
   let restante = 0;
 
   boton.textContent = 'Detener';
-  if (pasos) pasos.hidden = false;
+  if (pasos) {
+    pasos.hidden = false;
+    // El texto de cada paso queda abajo de la pantalla; lo traemos a la
+    // vista para que nadie tenga que desplazarse mientras ora.
+    const sinMovimiento = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pasos.closest('.oracion').scrollIntoView({
+      behavior: sinMovimiento ? 'auto' : 'smooth', block: 'center'
+    });
+  }
 
   function comenzarPaso() {
     const actual = GUIA[paso];
@@ -1471,9 +1498,9 @@ function iniciarOracion() {
       clearInterval(oracionReloj);
       oracionReloj = null;
       boton.textContent = 'Iniciar';
-      sub.textContent = 'Amén. Que compitas en paz.';
-      nombre.textContent = 'Listo';
-      texto.textContent = 'Ya puedes salir a competir.';
+      sub.textContent = CATALOGO.cierreOracion.sub;
+      nombre.textContent = CATALOGO.cierreOracion.nombre;
+      texto.textContent = CATALOGO.cierreOracion.texto;
       return;
     }
 
@@ -1653,7 +1680,6 @@ function pintarLectura(cual, valor, escala) {
 
 function pintarPendiente(sesiones) {
   const tarjeta = document.getElementById('inicio-pendiente');
-  const generico = document.getElementById('inicio-reflexionar');
   if (!tarjeta) return;
 
   // listarSesiones ya las ordena de la más reciente a la más antigua.
@@ -1661,7 +1687,6 @@ function pintarPendiente(sesiones) {
   const pendiente = pendientes[0];
 
   tarjeta.hidden = !pendiente;
-  if (generico) generico.hidden = !!pendiente;
 
   // Con una sesión abierta no se puede empezar otra: el botón lo dice.
   const competir = document.getElementById('inicio-competir');

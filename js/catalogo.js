@@ -324,19 +324,27 @@ const CATALOGO = (function () {
   /* ---------- 3. La oración guiada ---------- */
 
   /*
-     Antes esto era un cronómetro de 30 segundos en blanco, que no
-     ayuda a nadie que no sepa ya qué decir. Ahora son tres pasos con
-     una intención cada uno. No son oraciones para repetir: son
-     indicaciones para que el usuario ore con sus propias palabras.
+     Tres pasos con una intención cada uno. No son oraciones para
+     repetir, sino indicaciones para que el usuario ore con sus propias
+     palabras. Pero no dejan nada a la interpretación: el resultado no
+     queda "en el aire" ni en manos de la suerte, está en las manos de
+     Dios. Esa es la convicción sobre la que está construido el módulo.
   */
   const PASOS_ORACION = [
     { nombre: 'Agradece', segundos: 15,
-      texto: 'Por poder competir hoy. Por tu cuerpo y por quien te trajo hasta aquí.' },
-    { nombre: 'Suelta',   segundos: 15,
-      texto: 'El resultado no está en tus manos. Déjalo ahí y respira.' },
+      texto: 'Dale gracias a Dios por poder competir hoy. Tu cuerpo, tu talento y cada persona que te trajo hasta aquí son regalo suyo.' },
+    { nombre: 'Entrega',  segundos: 15,
+      texto: 'Pon el resultado en las manos de Dios. Él tiene el control de este día, ganes o pierdas, y tu valor no depende del marcador: depende de que eres suyo.' },
     { nombre: 'Pide',     segundos: 15,
-      texto: 'Calma para competir, fuerza para esforzarte y dominio propio cuando algo salga mal.' }
+      texto: 'Pídele a Dios calma para competir, fuerza para dar todo y dominio propio cuando algo salga mal. No sales solo: Él va contigo.' }
   ];
+
+  /* Lo que se ve al terminar los tres pasos. */
+  const CIERRE_ORACION = {
+    sub: 'Amén. Dios tiene el control.',
+    nombre: 'En sus manos',
+    texto: 'Sal a competir en paz. Lo que pase hoy, Dios ya lo tiene.'
+  };
 
   /* ---------- 4. Reconocer el deporte escrito a mano ---------- */
 
@@ -382,7 +390,8 @@ const CATALOGO = (function () {
     deportes: DEPORTES,
     versiculoDelDia: versiculoDelDia,
     versiculos: VERSICULOS,
-    pasosOracion: PASOS_ORACION
+    pasosOracion: PASOS_ORACION,
+    cierreOracion: CIERRE_ORACION
   };
 
 })();

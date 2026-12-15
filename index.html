@@ -112,7 +112,6 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
 
-      <a class="btn btn--suave" id="inicio-reflexionar" href="#/reflexion">Ya competí, quiero reflexionar</a>
 
       <section class="bloque-chico">
         <h2 class="subtitulo">Tu semana</h2>
@@ -313,6 +312,20 @@
 
       <h1 class="titulo" id="reflexion-titulo">Después de competir</h1>
       <p class="contexto" id="reflexion-contexto" hidden></p>
+
+      <!-- Si no hay check-in abierto, no hay nada que reflexionar -->
+      <div class="bloque" id="reflexion-sin-sesion" hidden>
+        <article class="tarjeta">
+          <span class="etiqueta">No hay una competencia abierta</span>
+          <p class="bloqueo__detalle">La reflexión cierra el ciclo que empieza en el check-in.</p>
+          <span class="texto-apagado texto-chico">
+            Empieza con "Voy a competir" antes de tu competencia y, al terminar,
+            vuelve aquí a contar cómo te fue.
+          </span>
+        </article>
+        <a class="btn btn--primario" href="#/checkin">Voy a competir</a>
+        <a class="btn btn--suave" href="#/inicio">Volver al inicio</a>
+      </div>
 
       <form class="bloque" id="form-reflexion">
         <div class="campo">
