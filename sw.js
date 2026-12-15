@@ -11,10 +11,21 @@
    frases viven en IndexedDB (db.js). Aquí solo se guardan los
    archivos de la app: el HTML, el CSS, el JavaScript y los íconos.
 
-   Para que el navegador note un cambio, hay que subir la VERSION.
+   Dos estrategias, según el tipo de archivo:
+
+   - El código (HTML, JS, CSS, manifest) se pide primero a la red y
+     solo si no hay conexión se usa la copia guardada. Así cualquier
+     cambio que se suba se ve en la siguiente carga, sin depender de
+     que alguien se acuerde de cambiar la VERSION.
+
+   - Lo pesado que casi nunca cambia (tipografías, íconos, Chart.js)
+     sale directo de la caché, que es más rápido.
+
+   La VERSION sigue sirviendo para limpiar cachés viejas cuando se
+   agregan o quitan archivos de la lista.
    ============================================================ */
 
-const VERSION = 'kairos-v14';
+const VERSION = 'kairos-v15';
 
 // Los archivos sin los cuales la app no puede arrancar.
 const ARCHIVOS = [
@@ -81,20 +92,54 @@ self.addEventListener('fetch', function (evento) {
     return;
   }
 
-  // b) Nada viene de fuera: tipografías, Chart.js e íconos están en el
-  //    propio proyecto, así que todo lo demás se resuelve desde la caché.
-  evento.respondWith(
-    caches.match(peticion).then(function (guardado) {
-      if (guardado) return guardado;
+  // Lo de otros sitios no se toca (no hay, pero por si acaso).
+  if (url.origin !== location.origin) return;
 
-      return fetch(peticion).then(function (respuesta) {
-        // Guardamos una copia para la próxima vez.
-        if (respuesta && respuesta.status === 200 && url.origin === location.origin) {
-          const copia = respuesta.clone();
-          caches.open(VERSION).then(function (cache) { cache.put(peticion, copia); });
-        }
-        return respuesta;
-      });
-    })
-  );
+  // b) El código de la app: primero la red, la caché solo sin conexión.
+  if (esCodigo(url)) {
+    evento.respondWith(redPrimero(peticion));
+    return;
+  }
+
+  // c) Tipografías, íconos y Chart.js: primero la caché.
+  evento.respondWith(cachePrimero(peticion));
 });
+
+
+/* ---------- 4. Las dos estrategias ---------- */
+
+/** ¿Es un archivo de código que puede cambiar con cada versión? */
+function esCodigo(url) {
+  if (url.pathname.indexOf('/vendor/') !== -1) return false;   // Chart.js no cambia
+  return /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/');
+}
+
+/** Red primero: trae lo más nuevo y actualiza la copia; sin red, usa la copia. */
+function redPrimero(peticion) {
+  return fetch(peticion.url, { cache: 'no-cache' })
+    .then(function (respuesta) {
+      if (respuesta && respuesta.status === 200) {
+        const copia = respuesta.clone();
+        caches.open(VERSION).then(function (cache) { cache.put(peticion, copia); });
+      }
+      return respuesta;
+    })
+    .catch(function () {
+      return caches.match(peticion);
+    });
+}
+
+/** Caché primero: rápido para lo que casi nunca cambia. */
+function cachePrimero(peticion) {
+  return caches.match(peticion).then(function (guardado) {
+    if (guardado) return guardado;
+
+    return fetch(peticion).then(function (respuesta) {
+      if (respuesta && respuesta.status === 200) {
+        const copia = respuesta.clone();
+        caches.open(VERSION).then(function (cache) { cache.put(peticion, copia); });
+      }
+      return respuesta;
+    });
+  });
+}

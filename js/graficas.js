@@ -226,8 +226,21 @@ const GRAFICAS = (function () {
       return;
     }
 
-    if (select.options.length === 0) {
-      llenarSelectDeportes(select, 'Todos mis deportes');
+    /*
+       Se vuelve a llenar en cada visita. Antes se llenaba solo la
+       primera vez, así que al quitar un deporte seguía apareciendo y
+       al agregar otro no salía. Si el deporte elegido ya no existe,
+       se regresa a "Todos mis deportes".
+    */
+    llenarSelectDeportes(select, 'Todos mis deportes');
+    if (deporteElegido && deportesActuales.indexOf(deporteElegido) === -1) {
+      deporteElegido = '';
+    }
+    select.value = deporteElegido;
+
+    // El listener sí se pone una sola vez.
+    if (!select.dataset.escuchando) {
+      select.dataset.escuchando = 'si';
       select.addEventListener('change', function () {
         deporteElegido = select.value;
         pintar();
