@@ -457,3 +457,18 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .respiracion__circulo { transition-duration: 0s !important; transform: none !important; }
 }
+
+/* ---------- 11. FOTO DE PERFIL ---------- */
+
+.avatar { background-size: cover; background-position: center; }
+
+.avatar--grande {
+  width: 92px; height: 92px; border-radius: 46px;
+  font-size: 34px; flex-shrink: 0;
+}
+
+.foto-perfil { display: flex; align-items: center; gap: 16px; }
+.foto-perfil__acciones { display: flex; flex-direction: column; gap: 8px; }
+
+/* La etiqueta que abre el selector de archivos se ve como un botón */
+.foto-perfil__acciones .btn { cursor: pointer; }

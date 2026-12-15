@@ -18,7 +18,7 @@
 
 const PANTALLAS = [
   'perfil', 'inicio', 'checkin', 'rutina',
-  'reflexion', 'historial', 'progreso', 'frases'
+  'reflexion', 'historial', 'progreso', 'frases', 'ajustes'
 ];
 
 const PANTALLA_INICIAL = 'perfil';
@@ -199,6 +199,189 @@ function valorRadioTexto(formulario, nombre) {
   const marcado = formulario.querySelector('input[name="' + nombre + '"]:checked');
   return marcado ? marcado.value : null;
 }
+
+/* ============================================================
+   3b. AJUSTES — editar el perfil cuando ya existe
+   ============================================================ */
+
+// Dirección temporal de la foto guardada. El navegador la crea para
+// poder mostrar un archivo binario, y hay que liberarla a mano.
+let fotoURL = null;
+
+/** Pinta un avatar: la foto si la hay, si no la inicial del nombre. */
+function pintarAvatar(elemento, perfil) {
+  if (!elemento) return;
+
+  if (perfil && perfil.foto) {
+    if (fotoURL) URL.revokeObjectURL(fotoURL);
+    fotoURL = URL.createObjectURL(perfil.foto);
+    elemento.style.backgroundImage = 'url("' + fotoURL + '")';
+    elemento.textContent = '';
+  } else {
+    elemento.style.backgroundImage = '';
+    elemento.textContent = perfil && perfil.nombre
+      ? perfil.nombre.charAt(0).toUpperCase()
+      : 'K';
+  }
+}
+
+/**
+ * Recorta la imagen a un cuadrado y la reduce a 256 px antes de
+ * guardarla. Una foto de celular pesa varios megabytes; así queda
+ * en unas decenas de kilobytes y la base no se infla.
+ */
+function prepararFoto(archivo) {
+  return new Promise(function (resolver, rechazar) {
+    const imagen = new Image();
+    const temporal = URL.createObjectURL(archivo);
+
+    imagen.onload = function () {
+      const lado = Math.min(imagen.width, imagen.height);
+      const lienzo = document.createElement('canvas');
+      lienzo.width = 256;
+      lienzo.height = 256;
+
+      lienzo.getContext('2d').drawImage(
+        imagen,
+        (imagen.width - lado) / 2, (imagen.height - lado) / 2, lado, lado,
+        0, 0, 256, 256
+      );
+
+      URL.revokeObjectURL(temporal);
+      lienzo.toBlob(function (blob) {
+        blob ? resolver(blob) : rechazar(new Error('No se pudo procesar la imagen'));
+      }, 'image/jpeg', 0.85);
+    };
+
+    imagen.onerror = function () {
+      URL.revokeObjectURL(temporal);
+      rechazar(new Error('No se pudo leer la imagen'));
+    };
+
+    imagen.src = temporal;
+  });
+}
+
+function pintarAjustes() {
+  const formulario = document.getElementById('form-ajustes');
+  if (!formulario) return;
+
+  DB.leerPerfil().then(function (perfil) {
+    perfil = perfil || {};
+    formulario.nombre.value = perfil.nombre || '';
+    formulario.deporte.value = perfil.deporte || '';
+    formulario.fe.checked = perfil.fe !== false;
+    marcarRadioTexto(formulario, 'tipo', perfil.tipo || 'equipo');
+
+    pintarAvatar(document.getElementById('ajustes-avatar'), perfil);
+    document.getElementById('ajustes-quitar-foto').hidden = !perfil.foto;
+  });
+
+  Promise.all([DB.listar('sesiones'), DB.listar('frases')])
+    .then(function (resultados) {
+      const sesiones = resultados[0].length;
+      const frases = resultados[1].length;
+      document.getElementById('ajustes-resumen').textContent =
+        sesiones + (sesiones === 1 ? ' sesión' : ' sesiones') + ' · ' +
+        frases + (frases === 1 ? ' frase' : ' frases');
+    });
+}
+
+function marcarRadioTexto(formulario, nombre, valor) {
+  const radio = formulario.querySelector(
+    'input[name="' + nombre + '"][value="' + valor + '"]'
+  );
+  if (radio) radio.checked = true;
+}
+
+function activarAjustes() {
+  const formulario = document.getElementById('form-ajustes');
+  if (!formulario) return;
+
+  // Guardar los cambios del perfil (sin tocar la foto)
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    DB.leerPerfil().then(function (perfil) {
+      const actualizado = Object.assign({}, perfil, {
+        nombre: formulario.nombre.value.trim(),
+        deporte: formulario.deporte.value.trim(),
+        tipo: valorRadioTexto(formulario, 'tipo'),
+        fe: formulario.fe.checked
+      });
+      return DB.guardarPerfil(actualizado).then(function () {
+        pintarAvatar(document.getElementById('ajustes-avatar'), actualizado);
+        avisar('Perfil actualizado.');
+      });
+    });
+  });
+
+  // Cambiar la foto
+  document.getElementById('ajustes-foto').addEventListener('change', function (evento) {
+    const archivo = evento.target.files[0];
+    if (!archivo) return;
+
+    prepararFoto(archivo)
+      .then(function (blob) {
+        return DB.leerPerfil().then(function (perfil) {
+          const actualizado = Object.assign({}, perfil, { foto: blob });
+          return DB.guardarPerfil(actualizado).then(function () {
+            pintarAvatar(document.getElementById('ajustes-avatar'), actualizado);
+            document.getElementById('ajustes-quitar-foto').hidden = false;
+            avisar('Foto actualizada.');
+          });
+        });
+      })
+      .catch(function (error) {
+        console.error(error);
+        avisar('No se pudo usar esa imagen.');
+      })
+      .then(function () { evento.target.value = ''; });
+  });
+
+  // Quitar la foto
+  document.getElementById('ajustes-quitar-foto').addEventListener('click', function () {
+    DB.leerPerfil().then(function (perfil) {
+      const actualizado = Object.assign({}, perfil);
+      delete actualizado.foto;
+      return DB.guardarPerfil(actualizado).then(function () {
+        pintarAvatar(document.getElementById('ajustes-avatar'), actualizado);
+        document.getElementById('ajustes-quitar-foto').hidden = true;
+        avisar('Foto eliminada.');
+      });
+    });
+  });
+
+  // Borrar todo, con confirmación
+  document.getElementById('ajustes-borrar').addEventListener('click', function () {
+    const zona = document.getElementById('ajustes-zona-borrar');
+    pedirConfirmacion(zona, 'Se borrarán tus sesiones, tus frases y tu perfil.', function () {
+      borrarTodo().then(function () {
+        localStorage.removeItem(CLAVE_EN_CURSO);
+        window.location.hash = '#/perfil';
+        window.location.reload();
+      });
+    });
+  });
+}
+
+/** Vacía los tres almacenes de la base. */
+function borrarTodo() {
+  function vaciar(almacen) {
+    return DB.listar(almacen).then(function (registros) {
+      return Promise.all(registros.map(function (registro) {
+        return DB.eliminar(almacen, registro.id);
+      }));
+    });
+  }
+  return Promise.all([
+    vaciar('sesiones'),
+    vaciar('frases'),
+    DB.eliminar('perfil', 'actual')
+  ]);
+}
+
+AL_MOSTRAR.ajustes = pintarAjustes;
 
 /* ============================================================
    4. CHECK-IN PREVIO — CREATE de una sesión
@@ -725,11 +908,10 @@ function pintarInicio() {
 
   DB.leerPerfil().then(function (perfil) {
     const saludo = document.getElementById('inicio-saludo');
-    const avatar = document.getElementById('inicio-avatar');
     if (perfil && perfil.nombre) {
       saludo.textContent = 'Hola de nuevo, ' + perfil.nombre;
-      avatar.textContent = perfil.nombre.charAt(0).toUpperCase();
     }
+    pintarAvatar(document.getElementById('inicio-avatar'), perfil);
   });
 
   DB.listarSesiones().then(function (sesiones) {
@@ -897,6 +1079,7 @@ function iniciar() {
   activarReflexion();
   activarFrases();
   activarRutina();
+  activarAjustes();
   activarContadorSueno();
   activarRangoRendimiento();
   activarBotonInstalar();

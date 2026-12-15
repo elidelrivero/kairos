@@ -389,6 +389,76 @@
     </div>
   </section>
 
+  <!-- ============ 9 · PERFIL (editarlo después del alta) ============ -->
+  <!-- La pantalla "perfil" es el alta de la primera vez.
+       Esta, "ajustes", es donde se edita de ahí en adelante. -->
+  <section class="screen" id="ajustes" data-titulo="Perfil" data-tabs="si">
+    <div class="screen__body">
+      <h1 class="titulo">Tu perfil</h1>
+
+      <div class="foto-perfil">
+        <span class="avatar avatar--grande" id="ajustes-avatar" aria-hidden="true">K</span>
+        <div class="foto-perfil__acciones">
+          <label class="btn btn--suave btn--mini" for="ajustes-foto">Cambiar foto</label>
+          <input class="sr-only" type="file" id="ajustes-foto" accept="image/*">
+          <button class="btn btn--suave btn--mini" type="button" id="ajustes-quitar-foto" hidden>Quitar</button>
+        </div>
+      </div>
+
+      <form class="bloque" id="form-ajustes">
+        <div class="campo">
+          <label for="ajustes-nombre">Tu nombre</label>
+          <input class="input" type="text" id="ajustes-nombre" name="nombre" required>
+        </div>
+
+        <div class="campo">
+          <label for="ajustes-deporte">Tu deporte</label>
+          <input class="input" type="text" id="ajustes-deporte" name="deporte" required>
+        </div>
+
+        <fieldset class="campo">
+          <legend>Tipo de deporte</legend>
+          <div class="opciones">
+            <label class="opcion">
+              <input type="radio" name="tipo" value="individual">
+              <span>Individual</span>
+            </label>
+            <label class="opcion">
+              <input type="radio" name="tipo" value="equipo">
+              <span>De equipo</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="tarjeta fila">
+          <div class="fila__texto">
+            <span class="fila__titulo">Momento de fe</span>
+            <span class="texto-apagado texto-chico">Versículo del día y oración en tu rutina</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="fe">
+            <span class="switch__pista" aria-hidden="true"></span>
+            <span class="sr-only">Activar momento de fe</span>
+          </label>
+        </div>
+
+        <button class="btn btn--primario" type="submit">Guardar cambios</button>
+      </form>
+
+      <article class="tarjeta">
+        <h2 class="subtitulo">Tus datos</h2>
+        <p class="texto-chico" id="ajustes-resumen">—</p>
+        <p class="texto-apagado texto-chico">Todo vive en este dispositivo. Nada se envía a ningún servidor.</p>
+      </article>
+
+      <div id="ajustes-zona-borrar">
+        <button class="btn btn--mini btn--peligro" type="button" id="ajustes-borrar">
+          Borrar todos mis datos
+        </button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <!-- ============ BARRA DE NAVEGACIÓN ============ -->
@@ -408,6 +478,10 @@
   <a href="#/frases">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 13.9 9l5.6.3-4.4 3.6 1.5 5.5L12 15.3l-4.6 3.1 1.5-5.5L4.5 9.3 10.1 9z"/></svg>
     Frases
+  </a>
+  <a href="#/ajustes">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-1.6a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7.2" r="3.8"/></svg>
+    Perfil
   </a>
 </nav>
 
