@@ -202,6 +202,49 @@ function valorRadioTexto(formulario, nombre) {
 }
 
 /* ============================================================
+   2b. APARIENCIA — claro, oscuro o lo que diga el sistema
+   ============================================================ */
+
+/*
+   El tema se guarda en localStorage y no solo en el perfil, porque
+   hay que aplicarlo apenas arranca la app: esperar a que IndexedDB
+   abra provocaría un destello blanco antes de oscurecer la pantalla.
+   El perfil guarda la preferencia de todas formas, para que viaje
+   junto con el respaldo.
+*/
+const CLAVE_MODO = 'kairos.modo';
+
+/** Lo que el sistema operativo del usuario prefiere ahora mismo. */
+function sistemaEnOscuro() {
+  return window.matchMedia &&
+         window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+/** Pinta la app según la preferencia: 'auto', 'claro' u 'oscuro'. */
+function aplicarModo(modo) {
+  const elegido = modo || localStorage.getItem(CLAVE_MODO) || 'auto';
+  const oscuro = elegido === 'oscuro' || (elegido === 'auto' && sistemaEnOscuro());
+
+  document.body.dataset.modo = oscuro ? 'oscuro' : 'claro';
+  localStorage.setItem(CLAVE_MODO, elegido);
+
+  // El color de la barra del navegador también acompaña al tema.
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', oscuro ? '#1A161F' : '#FDF8F3');
+}
+
+/** En automático, seguimos al sistema aunque cambie con la app abierta. */
+function escucharSistema() {
+  if (!window.matchMedia) return;
+  const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+  const alCambiar = function () {
+    if ((localStorage.getItem(CLAVE_MODO) || 'auto') === 'auto') aplicarModo('auto');
+  };
+  if (consulta.addEventListener) consulta.addEventListener('change', alCambiar);
+  else if (consulta.addListener) consulta.addListener(alCambiar);
+}
+
+/* ============================================================
    3a. DEPORTES — la lista que comparten varias pantallas
    ============================================================ */
 
@@ -256,6 +299,19 @@ function llenarSelectDeportes(select, etiquetaTodos) {
 
   // Si lo que estaba elegido sigue existiendo, lo respetamos.
   if (elegido && deportesActuales.indexOf(elegido) !== -1) select.value = elegido;
+}
+
+/**
+ * Recorre los deportes del perfil y siembra las frases de los que
+ * todavía no tengan ninguna. Se ejecuta en cada arranque porque los
+ * deportes pueden venir de antes de que el catálogo existiera.
+ */
+function sembrarLoQueFalte() {
+  if (deportesActuales.length === 0) return Promise.resolve();
+
+  return deportesActuales.reduce(function (cadena, deporte) {
+    return cadena.then(function () { return sembrarFrasesDe(deporte); });
+  }, Promise.resolve());
 }
 
 /**
@@ -380,6 +436,7 @@ function pintarAjustes() {
     perfil = perfil || {};
     formulario.nombre.value = perfil.nombre || '';
     formulario.fe.checked = perfil.fe !== false;
+    marcarRadio(formulario, 'modo', localStorage.getItem(CLAVE_MODO) || 'auto');
 
     pintarAvatar(document.getElementById('ajustes-avatar'), perfil);
     document.getElementById('ajustes-quitar-foto').hidden = !perfil.foto;
@@ -395,6 +452,14 @@ function pintarAjustes() {
         sesiones + (sesiones === 1 ? ' sesión' : ' sesiones') + ' · ' +
         frases + (frases === 1 ? ' frase' : ' frases');
     });
+}
+
+/** Deja marcada la opción que corresponde dentro de un grupo de radios. */
+function marcarRadio(formulario, nombre, valor) {
+  const radio = formulario.querySelector(
+    'input[name="' + nombre + '"][value="' + valor + '"]'
+  );
+  if (radio) radio.checked = true;
 }
 
 /** Pinta la lista de deportes del perfil, cada uno con su botón de quitar. */
@@ -444,9 +509,13 @@ function activarAjustes() {
     DB.leerPerfil().then(function (perfil) {
       // Los deportes no se guardan aquí: se agregan y se quitan
       // al momento, con sus propios botones.
+      const modo = valorRadioTexto(formulario, 'modo') || 'auto';
+      aplicarModo(modo);
+
       const actualizado = Object.assign({}, perfil, {
         nombre: formulario.nombre.value.trim(),
-        fe: formulario.fe.checked
+        fe: formulario.fe.checked,
+        modo: modo
       });
       return DB.guardarPerfil(actualizado).then(function () {
         pintarAvatar(document.getElementById('ajustes-avatar'), actualizado);
@@ -702,12 +771,18 @@ function activarReflexion() {
       completa: true
     };
 
+    // Sin nada escrito no se guarda: así no quedan registros en blanco.
+    if (!datos.bien && !datos.mejorar) {
+      avisar('Escribe al menos qué salió bien o qué mejorar.');
+      document.getElementById('reflexion-bien').focus();
+      return;
+    }
+
     // ¿Qué sesión estamos guardando?
     // a) una que estamos editando desde el historial
-    // b) la que acabamos de crear en el check-in
-    // c) ninguna: el usuario entró directo a reflexionar
-    const enCurso = localStorage.getItem(CLAVE_EN_CURSO);
-    const id = sesionEditando || (enCurso ? Number(enCurso) : null);
+    // b) la que se resolvió al entrar a la pantalla
+    // c) ninguna: el usuario nunca hizo el check-in de esta competencia
+    const id = sesionEditando || sesionDeReflexion;
 
     const guardado = id
       ? DB.obtener('sesiones', id).then(function (sesion) {
@@ -721,6 +796,7 @@ function activarReflexion() {
         localStorage.removeItem(CLAVE_EN_CURSO);
         avisar(sesionEditando ? 'Sesión actualizada.' : 'Sesión guardada.');
         sesionEditando = null;
+        sesionDeReflexion = null;
         irA('historial');
       })
       .catch(function (error) {
@@ -748,6 +824,9 @@ function limpiarReflexion() {
     document.getElementById('reflexion-rendimiento').value;
   document.getElementById('reflexion-titulo').textContent = 'Después de competir';
   document.getElementById('reflexion-guardar').textContent = 'Guardar sesión';
+
+  const aviso = document.getElementById('reflexion-contexto');
+  if (aviso) aviso.hidden = true;
 }
 
 /** Trae una sesión del historial al formulario para editarla. */
@@ -771,9 +850,48 @@ function editarSesion(id) {
   });
 }
 
+/*
+   A qué sesión pertenece la reflexión que se está escribiendo.
+   Se resuelve al entrar a la pantalla y no al guardar, porque si no,
+   entrar dos veces a reflexionar creaba dos sesiones distintas de una
+   misma competencia y quedaban registros duplicados o a medias.
+*/
+let sesionDeReflexion = null;
+
 AL_MOSTRAR.reflexion = function () {
-  // Si no venimos a editar, el formulario arranca limpio.
-  if (!sesionEditando) limpiarReflexion();
+  if (sesionEditando) return;   // venimos del historial, ya está cargada
+
+  limpiarReflexion();
+  sesionDeReflexion = null;
+
+  /*
+     Orden de búsqueda:
+     1. La sesión marcada como en curso (vienes del check-in de hoy).
+     2. Si no hay, la más reciente que siga sin reflexión.
+     3. Si tampoco, es una competencia que nunca pasó por el check-in
+        y se creará una sesión nueva al guardar.
+  */
+  const enCurso = localStorage.getItem(CLAVE_EN_CURSO);
+  const buscar = enCurso
+    ? DB.obtener('sesiones', Number(enCurso))
+    : DB.listarSesiones().then(function (sesiones) {
+        return sesiones.filter(function (s) { return !s.completa; })[0];
+      });
+
+  buscar.then(function (sesion) {
+    if (!sesion || sesion.completa) return;
+
+    sesionDeReflexion = sesion.id;
+    localStorage.setItem(CLAVE_EN_CURSO, sesion.id);
+
+    const aviso = document.getElementById('reflexion-contexto');
+    if (aviso) {
+      const partes = ['Cerrando tu check-in de ' + formatearFecha(sesion.fecha).toLowerCase()];
+      if (sesion.deporte && variosDeportes()) partes.push(sesion.deporte);
+      aviso.textContent = partes.join(' · ');
+      aviso.hidden = false;
+    }
+  });
 };
 
 /* ============================================================
@@ -1350,8 +1468,8 @@ function pintarInicio() {
     const ansiedad = promedio(semana.map(function (s) { return s.ansiedad; }));
 
     document.getElementById('stat-sesiones').textContent = semana.length;
-    document.getElementById('stat-confianza').textContent = confianza === null ? '—' : confianza;
-    document.getElementById('stat-ansiedad').textContent = ansiedad === null ? '—' : ansiedad;
+    pintarLectura('confianza', confianza, ESCALA_CONFIANZA);
+    pintarLectura('ansiedad', ansiedad, ESCALA_ANSIEDAD);
   });
 }
 
@@ -1409,6 +1527,53 @@ function pintarTarjetaDelDia(perfil) {
     const dia = Math.floor(Date.now() / 86400000);
     frase.textContent = frases[dia % frases.length].texto;
   });
+}
+
+/*
+   "Confianza 3.8" no le dice nada a nadie. En la encuesta la escala de
+   1 a 5 sirve para capturar, pero en el resumen lo que el usuario
+   quiere saber es si va bien o va mal. Así que el número pasa a letra
+   chica y arriba va la lectura en palabras.
+
+   Los cortes son a medio punto: con 5 niveles sobre una escala de 5,
+   cada palabra cubre un punto completo y el promedio cae donde debe.
+*/
+const ESCALA_CONFIANZA = [
+  { hasta: 1.5, palabra: 'Muy baja' },
+  { hasta: 2.5, palabra: 'Baja' },
+  { hasta: 3.5, palabra: 'Regular' },
+  { hasta: 4.5, palabra: 'Buena' },
+  { hasta: Infinity, palabra: 'Muy buena' }
+];
+
+const ESCALA_ANSIEDAD = [
+  { hasta: 1.5, palabra: 'Muy baja' },
+  { hasta: 2.5, palabra: 'Baja' },
+  { hasta: 3.5, palabra: 'Media' },
+  { hasta: 4.5, palabra: 'Alta' },
+  { hasta: Infinity, palabra: 'Muy alta' }
+];
+
+function enPalabras(valor, escala) {
+  for (let i = 0; i < escala.length; i++) {
+    if (valor < escala[i].hasta) return escala[i].palabra;
+  }
+  return escala[escala.length - 1].palabra;
+}
+
+function pintarLectura(cual, valor, escala) {
+  const lectura = document.getElementById('stat-' + cual);
+  const dato = document.getElementById('stat-' + cual + '-dato');
+  if (!lectura) return;
+
+  if (valor === null) {
+    lectura.textContent = 'Sin datos';
+    if (dato) dato.textContent = '';
+    return;
+  }
+
+  lectura.textContent = enPalabras(valor, escala);
+  if (dato) dato.textContent = valor + ' de 5';
 }
 
 function pintarPendiente(sesiones) {
@@ -1572,6 +1737,9 @@ function activarBotonInstalar() {
    ============================================================ */
 
 function iniciar() {
+  aplicarModo();
+  escucharSistema();
+
   activarPerfil();
   activarCheckin();
   activarReflexion();
@@ -1585,11 +1753,16 @@ function iniciar() {
 
   // Sembramos las frases de ejemplo y decidimos dónde abrir la app:
   // si ya hay perfil, directo al inicio; si no, en la pantalla de perfil.
-  // Las frases ya no se siembran aquí: dependen del deporte, y el
-  // deporte se conoce hasta que el usuario crea su perfil.
+  // Las frases dependen del deporte, así que no se pueden sembrar sin
+  // perfil. Y hay que revisarlo en cada arranque, no solo al agregar un
+  // deporte: quien ya usaba la app antes de que existiera el catálogo
+  // tiene deportes sin ninguna frase, y sin esto se quedarían vacíos.
   cargarDeportes()
+    .then(sembrarLoQueFalte)
     .then(DB.leerPerfil)
     .then(function (perfil) {
+      // Un respaldo restaurado puede traer la preferencia de apariencia.
+      if (perfil && perfil.modo) aplicarModo(perfil.modo);
       if (perfil && !window.location.hash) {
         window.location.hash = '#/inicio';
         return; // el evento hashchange se encarga de pintar

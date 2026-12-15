@@ -41,6 +41,15 @@
   --acento:        #B4512B;
   --acento-suave:  #F6EADF;
   --acento-claro:  #E9A178;
+  --acento-hover:  #99421F;
+
+  /* Derivadas: cambian con el tema oscuro */
+  --sobre-acento:        #FFFFFF;
+  --sobre-acento-sutil:  #F5D9C9;
+  --texto-sec:           #4A423C;
+  --placeholder:         #A2968C;
+  --switch-pista:        #D8CCC1;
+  --fondo-escritorio:    #EFE4D8;
 
   /* Tema noche */
   --noche:         #33293F;
@@ -178,8 +187,8 @@ p { margin: 0; }
   border: 1px solid transparent; border-radius: var(--radio);
   text-decoration: none; cursor: pointer;
 }
-.btn--primario { background: var(--acento); color: #FFFFFF; }
-.btn--primario:hover { background: #99421F; }
+.btn--primario { background: var(--acento); color: var(--sobre-acento); }
+.btn--primario:hover { background: var(--acento-hover); }
 .btn--suave    { background: var(--superficie); color: var(--tinta); border-color: var(--linea); font-weight: 500; }
 .btn--suave:hover { border-color: var(--acento); }
 .btn--claro    { background: var(--noche-tinta); color: var(--noche); }
@@ -190,12 +199,12 @@ p { margin: 0; }
 .cta {
   display: flex; align-items: center; gap: 14px;
   padding: 20px; border-radius: var(--radio-lg);
-  background: var(--acento); color: #FFFFFF; text-decoration: none;
+  background: var(--acento); color: var(--sobre-acento); text-decoration: none;
 }
-.cta:hover { background: #99421F; }
+.cta:hover { background: var(--acento-hover); }
 .cta__texto { flex-grow: 1; display: flex; flex-direction: column; gap: 4px; }
 .cta__texto strong { font-size: 20px; }
-.cta__texto span   { font-size: 13px; color: #F5D9C9; }
+.cta__texto span   { font-size: 13px; color: var(--sobre-acento-sutil); }
 
 /* Botones de ícono */
 .icono-btn {
@@ -206,8 +215,8 @@ p { margin: 0; }
   border-radius: 12px; cursor: pointer;
 }
 .icono-btn:hover { border-color: var(--acento); color: var(--acento); }
-.icono-btn--primario { background: var(--acento); border-color: var(--acento); color: #FFFFFF; }
-.icono-btn--primario:hover { background: #99421F; color: #FFFFFF; }
+.icono-btn--primario { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.icono-btn--primario:hover { background: var(--acento-hover); color: var(--sobre-acento); }
 
 .icono-link {
   width: var(--toque); height: var(--toque);
@@ -227,7 +236,7 @@ p { margin: 0; }
   border: 1px solid var(--linea); border-radius: 12px;
   resize: vertical;
 }
-.input::placeholder { color: #A2968C; }
+.input::placeholder { color: var(--placeholder); }
 .input:focus { border-color: var(--acento); }
 
 .rango { width: 100%; height: var(--toque); accent-color: var(--acento); }
@@ -272,7 +281,7 @@ p { margin: 0; }
 .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch__pista {
   width: 52px; height: 30px; padding: 3px;
-  background: #D8CCC1; border-radius: 15px; cursor: pointer;
+  background: var(--switch-pista); border-radius: 15px; cursor: pointer;
   display: flex; align-items: center; transition: background .18s;
 }
 .switch__pista::after {
@@ -345,7 +354,7 @@ p { margin: 0; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   max-width: var(--ancho-app); margin: 0 auto;
   padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-  background: var(--bg); border-top: 1px solid #EADCCE;
+  background: var(--bg); border-top: 1px solid var(--linea);
   display: flex;
 }
 .tabbar[hidden] { display: none; }
@@ -368,14 +377,14 @@ p { margin: 0; }
 .registro { gap: 12px; }
 .registro__cabecera { display: flex; align-items: baseline; gap: 10px; }
 .registro__titulo   { flex-grow: 1; font-size: 15px; font-weight: 700; }
-.registro__nota     { font-size: 14px; line-height: 1.4; color: #4A423C; }
+.registro__nota     { font-size: 14px; line-height: 1.4; color: var(--texto-sec); }
 .puntaje {
   font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--acento);
 }
 
 /* Etiquetas y botones del pie de la tarjeta */
 .chips    { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.chip     { padding: 5px 10px; font-size: 12px; color: #4A423C;
+.chip     { padding: 5px 10px; font-size: 12px; color: var(--texto-sec);
             background: var(--acento-suave); border-radius: 8px; }
 .acciones { display: flex; gap: 8px; margin-left: auto; }
 
@@ -433,7 +442,7 @@ p { margin: 0; }
 }
 .tabla th      { background: var(--acento-suave); font-weight: 700; }
 .tabla tr:last-child td { border-bottom: 0; }
-.tabla td      { color: #4A423C; }
+.tabla td      { color: var(--texto-sec); }
 
 /* Instrucciones de instalación en iPhone */
 .pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
@@ -537,11 +546,11 @@ p { margin: 0; }
     align-items: center;
     justify-content: center;
     padding: 28px 0;
-    background: #EFE4D8;
+    background: var(--fondo-escritorio);
   }
 
   /* El fondo de atrás no cambia aunque la rutina ponga el tema oscuro */
-  body[data-tema="noche"] { background: #EFE4D8; }
+  body[data-tema="noche"] { background: var(--fondo-escritorio); }
 
   .marco {
     position: relative;          /* la tabbar se ancla aquí dentro */
@@ -608,3 +617,59 @@ p { margin: 0; }
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .oracion__pasos p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; }
+
+/* ============================================================
+   15. MODO OSCURO (RNF05)
+   ============================================================
+
+   No se repinta cada regla: basta con cambiar las variables de
+   color y todo lo construido encima las hereda. Por eso valió la
+   pena definir la paleta con variables desde el principio.
+
+   El atributo data-modo lo pone app.js en el <body> según lo que
+   el usuario eligió en su perfil, o según el sistema si lo dejó
+   en automático.
+   ============================================================ */
+
+body[data-modo="oscuro"] {
+  --bg:            #1A161F;
+  --superficie:    #241E2B;
+  --tinta:         #F4EFEA;
+  --apagado:       #ADA2B2;
+  --linea:         #3A3143;
+  --acento:        #E98B55;
+  --acento-suave:  #33263A;
+  --acento-claro:  #F0AE84;
+  --acento-hover:  #F0A16E;
+
+  --sobre-acento:        #2A1508;
+  --sobre-acento-sutil:  #5C3118;
+  --texto-sec:           #CFC4D3;
+  --placeholder:         #8B7F93;
+  --switch-pista:        #4A3F55;
+  --fondo-escritorio:    #110E15;
+}
+
+/* La rutina ya era oscura; en modo oscuro se alinea con el resto
+   para que no parezca una pantalla de otra app. */
+body[data-modo="oscuro"] .screen--noche { background: var(--bg); color: var(--tinta); }
+body[data-modo="oscuro"] .screen--noche .texto-apagado { color: var(--apagado); }
+body[data-modo="oscuro"] .tarjeta--noche {
+  background: var(--superficie); border-color: var(--linea);
+}
+body[data-modo="oscuro"][data-tema="noche"] { background: var(--bg); }
+body[data-modo="oscuro"] .btn--claro { background: var(--acento); color: var(--sobre-acento); }
+body[data-modo="oscuro"] .respiracion__circulo span { color: var(--apagado); }
+
+@media (min-width: 900px) {
+  body[data-modo="oscuro"][data-tema="noche"] .marco { background: var(--bg); }
+  body[data-modo="oscuro"] .marco {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 28px 64px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* El resumen de la semana se lee en palabras; el número va de apoyo */
+.stat__lectura { font-size: 19px; line-height: 1.2; }
+.stat__dato {
+  font-size: 11px; font-style: normal; color: var(--apagado); opacity: 0.8;
+}

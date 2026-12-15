@@ -117,9 +117,20 @@
       <section class="bloque-chico">
         <h2 class="subtitulo">Tu semana</h2>
         <div class="stats">
-          <div class="stat"><strong id="stat-sesiones">0</strong><span>sesiones</span></div>
-          <div class="stat"><strong id="stat-confianza">—</strong><span>confianza</span></div>
-          <div class="stat"><strong id="stat-ansiedad">—</strong><span>ansiedad</span></div>
+          <div class="stat">
+            <strong id="stat-sesiones">0</strong>
+            <span>sesiones</span>
+          </div>
+          <div class="stat">
+            <strong class="stat__lectura" id="stat-confianza">—</strong>
+            <span>confianza</span>
+            <em class="stat__dato" id="stat-confianza-dato"></em>
+          </div>
+          <div class="stat">
+            <strong class="stat__lectura" id="stat-ansiedad">—</strong>
+            <span>ansiedad</span>
+            <em class="stat__dato" id="stat-ansiedad-dato"></em>
+          </div>
         </div>
       </section>
 
@@ -282,6 +293,7 @@
       </header>
 
       <h1 class="titulo" id="reflexion-titulo">Después de competir</h1>
+      <p class="contexto" id="reflexion-contexto" hidden></p>
 
       <form class="bloque" id="form-reflexion">
         <div class="campo">
@@ -481,6 +493,24 @@
             <span class="sr-only">Activar momento de fe</span>
           </label>
         </div>
+
+        <fieldset class="campo">
+          <legend>Apariencia</legend>
+          <div class="opciones">
+            <label class="opcion">
+              <input type="radio" name="modo" value="auto" checked>
+              <span>Según mi sistema</span>
+            </label>
+            <label class="opcion">
+              <input type="radio" name="modo" value="claro">
+              <span>Claro</span>
+            </label>
+            <label class="opcion">
+              <input type="radio" name="modo" value="oscuro">
+              <span>Oscuro</span>
+            </label>
+          </div>
+        </fieldset>
 
         <button class="btn btn--primario" type="submit">Guardar cambios</button>
       </form>
