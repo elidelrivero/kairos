@@ -673,3 +673,9 @@ body[data-modo="oscuro"] .respiracion__circulo span { color: var(--apagado); }
 .stat__dato {
   font-size: 11px; font-style: normal; color: var(--apagado); opacity: 0.8;
 }
+
+/* "Voy a competir" mientras hay una sesión abierta: sigue tocable
+   (lleva a la pantalla que explica y deja descartar), pero en segundo plano */
+.cta--en-espera { opacity: 0.55; }
+.bloqueo__detalle { margin: 6px 0 8px; font-weight: 600; }
+#checkin-zona-descartar .btn { width: 100%; }

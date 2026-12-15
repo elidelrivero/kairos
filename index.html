@@ -104,10 +104,10 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
 
-      <a class="cta" href="#/checkin">
+      <a class="cta" id="inicio-competir" href="#/checkin">
         <span class="cta__texto">
           <strong>Voy a competir</strong>
-          <span>Check-in y rutina · 4 minutos</span>
+          <span id="inicio-competir-sub">Check-in y rutina · 4 minutos</span>
         </span>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
@@ -163,9 +163,28 @@
         <span class="texto-apagado texto-chico">Paso 1 de 2</span>
       </header>
 
-      <div class="bloque">
+      <div class="bloque" id="checkin-intro">
         <h1 class="titulo">¿Cómo llegas hoy?</h1>
         <p class="texto-apagado texto-chico">Responde rápido, sin pensarlo mucho.</p>
+      </div>
+
+      <!-- Si hay una sesión sin cerrar, no se puede empezar otra -->
+      <div class="bloque" id="checkin-bloqueo" hidden>
+        <h1 class="titulo">Primero cierra la anterior</h1>
+        <article class="tarjeta">
+          <span class="etiqueta">Sesión sin cerrar</span>
+          <p class="bloqueo__detalle" id="checkin-bloqueo-detalle"></p>
+          <span class="texto-apagado texto-chico">
+            Cada competencia es un ciclo: cómo llegaste, cómo te fue y qué aprendiste.
+            Si dejas ciclos a medias, tus gráficas comparan cosas que no se pueden comparar.
+          </span>
+        </article>
+        <a class="btn btn--primario" href="#/reflexion">Contar cómo me fue</a>
+        <div id="checkin-zona-descartar">
+          <button class="btn btn--suave" type="button" id="checkin-descartar">
+            No llegué a competir: descartarla
+          </button>
+        </div>
       </div>
 
       <form class="bloque" id="form-checkin">
@@ -415,9 +434,9 @@
         <p class="texto-apagado texto-chico">Aparecen en tu rutina antes de competir.</p>
       </header>
 
-      <!-- Solo aparece si el usuario practica más de un deporte -->
+      <!-- Filtro: "Para todos" o un deporte. Las frases nuevas van a lo que se ve -->
       <div class="campo" id="frases-campo-deporte" hidden>
-        <label for="frase-deporte">¿Para qué deporte?</label>
+        <label for="frase-deporte">Ver frases de</label>
         <select class="input" id="frase-deporte" name="deporte"></select>
       </div>
 

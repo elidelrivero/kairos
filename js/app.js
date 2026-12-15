@@ -186,7 +186,7 @@ function activarPerfil() {
 
     DB.guardarPerfil(perfil)
       .then(cargarDeportes)
-      .then(function () { return sembrarFrasesDe(perfil.deportes[0]); })
+      .then(sembrarLoQueFalte)
       .then(function () { irA('inicio'); })
       .catch(function (error) {
         console.error(error);
@@ -309,9 +309,11 @@ function llenarSelectDeportes(select, etiquetaTodos) {
 function sembrarLoQueFalte() {
   if (deportesActuales.length === 0) return Promise.resolve();
 
+  // Las de "Para todos" se siembran siempre. Antes estorbaban porque se
+  // mezclaban con las del deporte; ahora cada grupo se ve por separado.
   return deportesActuales.reduce(function (cadena, deporte) {
     return cadena.then(function () { return sembrarFrasesDe(deporte); });
-  }, Promise.resolve());
+  }, DB.sembrarFrases());
 }
 
 /**
@@ -712,6 +714,18 @@ function activarCheckin() {
 
     const selectDeporte = document.getElementById('checkin-deporte');
 
+    buscarPendiente().then(function (pendiente) {
+      if (pendiente) {
+        avisar('Primero cierra tu sesión pendiente.');
+        prepararCheckin();
+        return;
+      }
+      guardarCheckin(formulario, selectDeporte);
+    });
+  });
+}
+
+function guardarCheckin(formulario, selectDeporte) {
     const sesion = {
       fecha: new Date().toISOString(),
       tipo: 'Competencia',
@@ -732,19 +746,79 @@ function activarCheckin() {
         console.error(error);
         avisar('No se pudo guardar tu check-in.');
       });
-  });
 }
 
 /** Al entrar al check-in preparamos el selector de deporte. */
+/** La sesión más reciente que sigue sin reflexión, o undefined. */
+function buscarPendiente() {
+  return DB.listarSesiones().then(function (sesiones) {
+    return sesiones.filter(function (s) { return !s.completa; })[0];
+  });
+}
+
+/*
+   El objetivo de la app es el ciclo completo: check-in, competir,
+   reflexión. Si se pudiera empezar otro check-in con uno abierto,
+   quedarían sesiones a medias y las gráficas compararían cosas que
+   no se pueden comparar. Por eso, con una pendiente, el check-in se
+   bloquea y ofrece dos salidas: cerrarla o descartarla si al final
+   no hubo competencia.
+*/
 function prepararCheckin() {
   cargarDeportes().then(function () {
     const campo = document.getElementById('checkin-campo-deporte');
     const select = document.getElementById('checkin-deporte');
-    if (!campo || !select) return;
+    if (campo && select) {
+      llenarSelectDeportes(select);
+      campo.hidden = !variosDeportes();
+    }
+    return buscarPendiente();
+  }).then(function (pendiente) {
+    const bloqueado = !!pendiente;
+    document.getElementById('checkin-bloqueo').hidden = !bloqueado;
+    document.getElementById('checkin-intro').hidden = bloqueado;
+    document.getElementById('form-checkin').hidden = bloqueado;
+    if (!bloqueado) return;
 
-    llenarSelectDeportes(select);
-    campo.hidden = !variosDeportes();
+    const partes = ['Check-in de ' + formatearFecha(pendiente.fecha).toLowerCase()];
+    if (pendiente.deporte && variosDeportes()) partes.push(pendiente.deporte);
+    document.getElementById('checkin-bloqueo-detalle').textContent = partes.join(' · ');
+
+    // La reflexión debe cerrar justo esta.
+    localStorage.setItem(CLAVE_EN_CURSO, pendiente.id);
+    document.getElementById('checkin-descartar').dataset.id = pendiente.id;
   });
+}
+
+/** "No llegué a competir": borra la sesión pendiente, con confirmación. */
+function activarDescartar() {
+  const zona = document.getElementById('checkin-zona-descartar');
+  if (!zona) return;
+
+  zona.addEventListener('click', function (evento) {
+    const boton = evento.target.closest('#checkin-descartar');
+    if (!boton) return;
+
+    const id = Number(boton.dataset.id);
+    pedirConfirmacion(zona, '¿Borrar ese check-in? No se puede deshacer.', function () {
+      DB.eliminar('sesiones', id).then(function () {
+        localStorage.removeItem(CLAVE_EN_CURSO);
+        restaurarBotonDescartar();
+        avisar('Check-in descartado.');
+        prepararCheckin();
+      });
+    }, 'Borrar');
+  });
+}
+
+/** pedirConfirmacion reemplaza el contenido; al terminar lo regresamos. */
+function restaurarBotonDescartar() {
+  const zona = document.getElementById('checkin-zona-descartar');
+  zona.innerHTML = '';
+  const boton = nodo('button', 'btn btn--suave', 'No llegué a competir: descartarla');
+  boton.type = 'button';
+  boton.id = 'checkin-descartar';
+  zona.appendChild(boton);
 }
 
 AL_MOSTRAR.checkin = prepararCheckin;
@@ -996,18 +1070,24 @@ function activarFrases() {
   const formulario = document.getElementById('form-frase');
   if (!formulario) return;
 
+  const select = document.getElementById('frase-deporte');
+  if (select) {
+    select.addEventListener('change', function () {
+      filtroFrases = select.value;
+      pintarFrases();
+    });
+  }
+
   // CREATE
   formulario.addEventListener('submit', function (evento) {
     evento.preventDefault();
     const texto = formulario.texto.value.trim();
     if (!texto) return;
 
-    const selectDeporte = document.getElementById('frase-deporte');
-
     DB.crear('frases', {
       texto: texto,
-      // Vacío significa "para todos mis deportes".
-      deporte: (selectDeporte && selectDeporte.value) || '',
+      // Se guarda en el deporte que se está viendo; vacío es "para todos".
+      deporte: filtroFrases,
       creada: new Date().toISOString(),
       favorita: false
     }).then(function () {
@@ -1019,6 +1099,21 @@ function activarFrases() {
 }
 
 // READ
+/*
+   El selector de arriba es un filtro: por defecto se ven solo las
+   frases "Para todos", y al elegir un deporte se ven solo las de ese
+   deporte. Las frases nuevas se guardan en lo que se está viendo, así
+   que el selector también decide a qué deporte pertenecen.
+
+   Cada vez que se entra a la pantalla vuelve a "Para todos".
+*/
+let filtroFrases = '';
+
+/** ¿Esta frase cuenta como "para todos"? También las de un deporte que ya se quitó. */
+function esGeneral(frase) {
+  return !frase.deporte || deportesActuales.indexOf(frase.deporte) === -1;
+}
+
 function pintarFrases() {
   const lista = document.getElementById('lista-frases');
   const vacio = document.getElementById('frases-vacio');
@@ -1029,48 +1124,32 @@ function pintarFrases() {
     const select = document.getElementById('frase-deporte');
     if (campo && select) {
       llenarSelectDeportes(select, 'Para todos');
-      campo.hidden = !variosDeportes();
+      if (filtroFrases && deportesActuales.indexOf(filtroFrases) === -1) filtroFrases = '';
+      select.value = filtroFrases;
+      campo.hidden = deportesActuales.length === 0;
+    }
+
+    const entrada = document.getElementById('frase-nueva');
+    if (entrada) {
+      entrada.placeholder = filtroFrases
+        ? 'Nueva frase para ' + filtroFrases
+        : 'Nueva frase para todos tus deportes';
     }
 
     return DB.listar('frases');
   }).then(function (frases) {
-    lista.innerHTML = '';
-    vacio.hidden = frases.length > 0;
-    pintarListaFrases(lista, frases);
-    pintarInvitacion(frases);
-  });
-}
-
-/*
-   Con siete frases por deporte la lista se alarga rápido, así que se
-   agrupa: primero las de cada deporte y al final las que sirven para
-   todos. Con un solo deporte no se ponen encabezados, porque no habría
-   nada que separar.
-*/
-function pintarListaFrases(lista, frases) {
-  const grupos = [];
-
-  deportesActuales.forEach(function (deporte) {
-    const suyas = frases.filter(function (f) { return f.deporte === deporte; });
-    if (suyas.length > 0) grupos.push({ titulo: deporte, frases: suyas });
-  });
-
-  const generales = frases.filter(function (f) {
-    return !f.deporte || deportesActuales.indexOf(f.deporte) === -1;
-  });
-  if (generales.length > 0) grupos.push({ titulo: 'Para todos', frases: generales });
-
-  const conEncabezados = grupos.length > 1;
-
-  grupos.forEach(function (grupo) {
-    if (conEncabezados) {
-      const encabezado = nodo('li', 'grupo-frases', grupo.titulo);
-      encabezado.setAttribute('role', 'presentation');
-      lista.appendChild(encabezado);
-    }
-    grupo.frases.forEach(function (frase) {
-      lista.appendChild(tarjetaFrase(frase, !conEncabezados));
+    const visibles = frases.filter(function (frase) {
+      return filtroFrases ? frase.deporte === filtroFrases : esGeneral(frase);
     });
+
+    lista.innerHTML = '';
+    visibles.forEach(function (frase) {
+      lista.appendChild(tarjetaFrase(frase, false));
+    });
+
+    // Un deporte sin frases muestra la invitación; "Para todos" vacío, el aviso de siempre.
+    vacio.hidden = visibles.length > 0 || !!filtroFrases;
+    pintarInvitacion(visibles);
   });
 }
 
@@ -1080,23 +1159,16 @@ function pintarListaFrases(lista, frases) {
    dejar el hueco callado se lo decimos al usuario y lo invitamos a
    escribir las suyas, que para esto funcionan mejor.
 */
-function pintarInvitacion(frases) {
+function pintarInvitacion(visibles) {
   const caja = document.getElementById('frases-invitacion');
   if (!caja) return;
 
-  const huerfanos = deportesActuales.filter(function (deporte) {
-    return !frases.some(function (frase) { return frase.deporte === deporte; });
-  });
-
-  caja.hidden = huerfanos.length === 0;
-  if (huerfanos.length === 0) return;
-
-  const nombres = huerfanos.length === 1
-    ? huerfanos[0]
-    : huerfanos.slice(0, -1).join(', ') + ' y ' + huerfanos[huerfanos.length - 1];
+  const mostrar = !!filtroFrases && visibles.length === 0;
+  caja.hidden = !mostrar;
+  if (!mostrar) return;
 
   document.getElementById('frases-invitacion-texto').textContent =
-    'Todavía no tienes frases para ' + nombres + '.';
+    'Todavía no tienes frases para ' + filtroFrases + '.';
 }
 
 function tarjetaFrase(frase, conInsignia) {
@@ -1172,7 +1244,10 @@ function editarFraseEnLinea(item, frase) {
   campo.select();
 }
 
-AL_MOSTRAR.frases = pintarFrases;
+AL_MOSTRAR.frases = function () {
+  filtroFrases = '';
+  pintarFrases();
+};
 
 /* ============================================================
    8. RUTINA — muestra una frase guardada al azar
@@ -1587,6 +1662,16 @@ function pintarPendiente(sesiones) {
 
   tarjeta.hidden = !pendiente;
   if (generico) generico.hidden = !!pendiente;
+
+  // Con una sesión abierta no se puede empezar otra: el botón lo dice.
+  const competir = document.getElementById('inicio-competir');
+  const sub = document.getElementById('inicio-competir-sub');
+  if (competir && sub) {
+    competir.classList.toggle('cta--en-espera', !!pendiente);
+    sub.textContent = pendiente
+      ? 'Primero cierra la sesión de arriba'
+      : 'Check-in y rutina · 4 minutos';
+  }
   if (!pendiente) return;
 
   const partes = [formatearFecha(pendiente.fecha)];
@@ -1742,6 +1827,7 @@ function iniciar() {
 
   activarPerfil();
   activarCheckin();
+  activarDescartar();
   activarReflexion();
   activarFrases();
   activarRutina();

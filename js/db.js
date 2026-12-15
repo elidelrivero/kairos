@@ -180,10 +180,9 @@ const DB = (function () {
   }
 
   /*
-     Siembra las frases de respaldo, las que no son de ningún deporte.
-     Solo hacen falta cuando el deporte del usuario no está en el
-     catálogo: si practica básquetbol, ya recibió los mismos temas
-     dichos en lenguaje de básquetbol y estas sobrarían.
+     Siembra las frases "Para todos", las que no son de ningún deporte.
+     En la pantalla de Frases se ven por separado de las de cada
+     deporte, y en la rutina se mezclan con las del deporte del día.
   */
   function sembrarFrases() {
     return listar('frases').then(function (frases) {
