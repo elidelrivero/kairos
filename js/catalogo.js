@@ -334,9 +334,9 @@ const CATALOGO = (function () {
     { nombre: 'Agradece', segundos: 15,
       texto: 'Dale gracias a Dios por poder competir hoy. Tu cuerpo, tu talento y cada persona que te trajo hasta aquí son regalo suyo.' },
     { nombre: 'Entrega',  segundos: 15,
-      texto: 'Pon el resultado en las manos de Dios. Él tiene el control de este día, ganes o pierdas, y tu valor no depende del marcador: depende de que eres suyo.' },
+      texto: 'Pon el resultado en las manos de Dios. Él tiene el control de este día, ganes o pierdas, y tu valor no depende de ello, depende de que eres de Dios.' },
     { nombre: 'Pide',     segundos: 15,
-      texto: 'Pídele a Dios calma para competir, fuerza para dar todo y dominio propio cuando algo salga mal. No sales solo: Él va contigo.' }
+      texto: 'Pídele a Dios calma para competir, fuerza para dar todo y dominio propio cuando algo salga mal. No sales solo... Él va contigo.' }
   ];
 
   /* Lo que se ve al terminar los tres pasos. */
