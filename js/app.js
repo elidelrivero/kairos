@@ -38,6 +38,9 @@ function mostrarPantalla(id) {
   // Si salimos de la reflexión, dejamos de estar editando una sesión.
   if (id !== 'reflexion') sesionEditando = null;
 
+  // Si salimos de la rutina, paramos los temporizadores.
+  if (id !== 'rutina') detenerRutina();
+
   const pantallas = document.querySelectorAll('.screen');
   let activa = null;
 
@@ -543,9 +546,175 @@ function pintarRutina() {
     const alAzar = frases[Math.floor(Math.random() * frases.length)];
     destino.textContent = alAzar.texto;
   });
+
+  detenerRutina();   // siempre se entra con la rutina en reposo
 }
 
 AL_MOSTRAR.rutina = pintarRutina;
+
+/* ---------- La respiración guiada (RF03) ---------- */
+
+// Inhalar 4, sostener 4, exhalar 6: la exhalación más larga que la
+// inhalación es lo que baja el pulso. Cuatro ciclos, poco menos de un
+// minuto, que es lo que cabe en los momentos previos a competir.
+const CICLO = [
+  { nombre: 'Inhala',  segundos: 4, escala: 1    },
+  { nombre: 'Sostén',  segundos: 4, escala: 1    },
+  { nombre: 'Exhala',  segundos: 6, escala: 0.78 }
+];
+const CICLOS_TOTALES = 4;
+
+let respiracionReloj = null;
+let oracionReloj = null;
+
+function detenerRespiracion() {
+  clearInterval(respiracionReloj);
+  respiracionReloj = null;
+
+  const circulo = document.getElementById('respiracion-boton');
+  const fase = document.getElementById('respiracion-fase');
+  const cuenta = document.getElementById('respiracion-cuenta');
+  const ciclos = document.getElementById('respiracion-ciclos');
+  if (!circulo) return;
+
+  circulo.style.transitionDuration = '0.6s';
+  circulo.style.transform = 'scale(0.9)';
+  circulo.setAttribute('aria-label', 'Comenzar la respiración guiada');
+  fase.textContent = 'Respira';
+  cuenta.textContent = 'Toca para empezar';
+  ciclos.textContent = '';
+}
+
+function iniciarRespiracion() {
+  const circulo = document.getElementById('respiracion-boton');
+  const fase = document.getElementById('respiracion-fase');
+  const cuenta = document.getElementById('respiracion-cuenta');
+  const ciclos = document.getElementById('respiracion-ciclos');
+  if (!circulo) return;
+
+  let paso = 0;        // en qué parte del ciclo vamos
+  let restante = 0;    // segundos que le quedan a esta parte
+  let vuelta = 0;      // ciclos completados
+
+  circulo.setAttribute('aria-label', 'Detener la respiración guiada');
+
+  function comenzarPaso() {
+    const actual = CICLO[paso];
+    restante = actual.segundos;
+
+    fase.textContent = actual.nombre;
+    cuenta.textContent = restante + ' segundos';
+    ciclos.textContent = 'Ciclo ' + (vuelta + 1) + ' de ' + CICLOS_TOTALES;
+
+    // El círculo crece al inhalar y se encoge al exhalar, al mismo
+    // ritmo que la cuenta: el cuerpo sigue la figura sin pensarlo.
+    circulo.style.transitionDuration = actual.segundos + 's';
+    circulo.style.transform = 'scale(' + actual.escala + ')';
+  }
+
+  function tic() {
+    restante--;
+
+    if (restante > 0) {
+      cuenta.textContent = restante + (restante === 1 ? ' segundo' : ' segundos');
+      return;
+    }
+
+    paso++;
+    if (paso >= CICLO.length) {
+      paso = 0;
+      vuelta++;
+    }
+
+    if (vuelta >= CICLOS_TOTALES) {
+      clearInterval(respiracionReloj);
+      respiracionReloj = null;
+      circulo.style.transitionDuration = '1s';
+      circulo.style.transform = 'scale(0.9)';
+      circulo.setAttribute('aria-label', 'Comenzar la respiración guiada');
+      fase.textContent = 'Listo';
+      cuenta.textContent = 'Ya estás aquí';
+      ciclos.textContent = 'Respiración completa';
+      return;
+    }
+
+    comenzarPaso();
+  }
+
+  comenzarPaso();
+  respiracionReloj = setInterval(tic, 1000);
+}
+
+/* ---------- El momento de oración ---------- */
+
+const SEGUNDOS_ORACION = 30;
+
+function detenerOracion() {
+  clearInterval(oracionReloj);
+  oracionReloj = null;
+
+  const boton = document.getElementById('oracion-boton');
+  const sub = document.getElementById('oracion-sub');
+  if (!boton) return;
+
+  boton.textContent = 'Iniciar';
+  sub.textContent = '30 segundos en silencio';
+}
+
+function iniciarOracion() {
+  const boton = document.getElementById('oracion-boton');
+  const sub = document.getElementById('oracion-sub');
+  if (!boton) return;
+
+  let restante = SEGUNDOS_ORACION;
+  boton.textContent = 'Detener';
+  sub.textContent = restante + ' segundos';
+
+  oracionReloj = setInterval(function () {
+    restante--;
+
+    if (restante > 0) {
+      sub.textContent = restante + (restante === 1 ? ' segundo' : ' segundos');
+      return;
+    }
+
+    clearInterval(oracionReloj);
+    oracionReloj = null;
+    boton.textContent = 'Iniciar';
+    sub.textContent = 'Amén. Que juegues en paz.';
+  }, 1000);
+}
+
+/** Deja la pantalla de rutina en reposo (al entrar y al salir). */
+function detenerRutina() {
+  detenerRespiracion();
+  detenerOracion();
+}
+
+function activarRutina() {
+  const circulo = document.getElementById('respiracion-boton');
+  const oracion = document.getElementById('oracion-boton');
+
+  if (circulo) {
+    circulo.addEventListener('click', function () {
+      if (respiracionReloj) {
+        detenerRespiracion();
+      } else {
+        iniciarRespiracion();
+      }
+    });
+  }
+
+  if (oracion) {
+    oracion.addEventListener('click', function () {
+      if (oracionReloj) {
+        detenerOracion();
+      } else {
+        iniciarOracion();
+      }
+    });
+  }
+}
 
 /* ============================================================
    9. INICIO — saludo y resumen de la semana
@@ -727,6 +896,7 @@ function iniciar() {
   activarCheckin();
   activarReflexion();
   activarFrases();
+  activarRutina();
   activarContadorSueno();
   activarRangoRendimiento();
   activarBotonInstalar();

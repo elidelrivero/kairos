@@ -222,11 +222,13 @@
       </div>
 
       <div class="respiracion">
-        <div class="respiracion__circulo">
-          <strong id="respiracion-fase">Inhala</strong>
-          <span id="respiracion-cuenta">4 segundos</span>
-        </div>
+        <button class="respiracion__circulo" type="button" id="respiracion-boton"
+                aria-label="Comenzar la respiración guiada">
+          <strong id="respiracion-fase">Respira</strong>
+          <span id="respiracion-cuenta">Toca para empezar</span>
+        </button>
       </div>
+      <p class="texto-apagado texto-chico centrado" id="respiracion-ciclos" aria-live="polite"></p>
 
       <article class="tarjeta tarjeta--noche">
         <span class="etiqueta">Tu frase de enfoque</span>
@@ -236,9 +238,9 @@
       <article class="tarjeta tarjeta--noche fila">
         <div class="fila__texto">
           <span class="fila__titulo">Momento de oración</span>
-          <span class="texto-apagado texto-chico">30 segundos en silencio</span>
+          <span class="texto-apagado texto-chico" id="oracion-sub">30 segundos en silencio</span>
         </div>
-        <button class="btn btn--chico" type="button">Iniciar</button>
+        <button class="btn btn--chico" type="button" id="oracion-boton">Iniciar</button>
       </article>
 
       <div class="empuje"></div>
