@@ -264,8 +264,10 @@ const DB = (function () {
 
   /** Y al revés: de texto base64 de vuelta a Blob. */
   function textoABlob(texto) {
+    // El texto tiene la forma "data:image/jpeg;base64,AAAA…"
+    if (!texto.startsWith('data:')) throw new Error('La foto del archivo no es válida.');
     const partes = texto.split(',');
-    const tipo = partes[0].match(/:(.*?);/)[1];
+    const tipo = partes[0].slice('data:'.length).split(';')[0];
     const binario = atob(partes[1]);
     const bytes = new Uint8Array(binario.length);
     for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);

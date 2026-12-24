@@ -483,7 +483,8 @@ function pintarAjustes() {
       document.getElementById('ajustes-resumen').textContent =
         sesiones + (sesiones === 1 ? ' sesión' : ' sesiones') + ' · ' +
         frases + (frases === 1 ? ' frase' : ' frases');
-    });
+    })
+    .catch(function (error) { console.warn('No se pudo contar lo guardado:', error); });
 }
 
 /** Deja marcada la opción que corresponde dentro de un grupo de radios. */
@@ -612,7 +613,7 @@ function activarAjustes() {
         console.error(error);
         avisar('No se pudo usar esa imagen.');
       })
-      .then(function () { evento.target.value = ''; });
+      .finally(function () { evento.target.value = ''; });
   });
 
   // Quitar la foto
@@ -868,6 +869,14 @@ function restaurarDesdeNube() {
   });
 }
 
+/** Revisión sencilla del correo: algo@dominio.algo, sin espacios. */
+function correoValido(correo) {
+  const partes = correo.split('@');
+  if (partes.length !== 2 || partes[0] === '' || /\s/.test(correo)) return false;
+  const punto = partes[1].lastIndexOf('.');
+  return punto > 0 && punto < partes[1].length - 1;
+}
+
 function activarNube() {
   const formulario = document.getElementById('form-nube');
   if (!formulario) return;
@@ -878,7 +887,7 @@ function activarNube() {
     const correo = document.getElementById('nube-correo').value.trim();
     const contrasena = document.getElementById('nube-contrasena').value;
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { avisar('Escribe un correo válido.'); return; }
+    if (!correoValido(correo)) { avisar('Escribe un correo válido.'); return; }
     if (contrasena.length < 6) { avisar('La contraseña debe tener al menos 6 caracteres.'); return; }
 
     const tarea = accion === 'crear'
@@ -889,10 +898,13 @@ function activarNube() {
       if (!resultado) return;
       document.getElementById('nube-contrasena').value = '';
       if (accion === 'crear') {
-        conNube(NUBE.subirTodo, function (n) { return 'Cuenta creada. Respaldo activado: ' + n + ' registros.'; });
-      } else {
-        decidirTrasEntrar();
+        return conNube(NUBE.subirTodo, function (n) { return 'Cuenta creada. Respaldo activado: ' + n + ' registros.'; });
       }
+      return decidirTrasEntrar();
+    }).catch(function (error) {
+      // La sesión sí se inició, pero no se pudo leer la nube: hay que decirlo.
+      console.warn(error);
+      avisar(NUBE.mensajeDeError(error));
     });
   });
 
@@ -998,7 +1010,7 @@ function guardarCheckin(formulario, selectDeporte) {
       ansiedad: valorRadio(formulario, 'ansiedad'),
       energia: valorRadio(formulario, 'energia'),
       confianza: valorRadio(formulario, 'confianza'),
-      sueno: parseFloat(document.getElementById('checkin-sueno').textContent),
+      sueno: Number.parseFloat(document.getElementById('checkin-sueno').textContent),
       completa: false
     };
 
@@ -1594,6 +1606,8 @@ function pintarRutina() {
 
     const alAzar = candidatas[Math.floor(Math.random() * candidatas.length)];
     destino.textContent = alAzar.texto;
+  }).catch(function (error) {
+    console.warn('No se pudo leer la frase:', error);
   });
 
   pintarBloqueFe();
@@ -2017,8 +2031,8 @@ function activarContadorSueno() {
 
   document.querySelectorAll('[data-paso]').forEach(function (boton) {
     boton.addEventListener('click', function () {
-      const paso = parseFloat(boton.dataset.paso);
-      const actual = parseFloat(salida.textContent);
+      const paso = Number.parseFloat(boton.dataset.paso);
+      const actual = Number.parseFloat(salida.textContent);
       const nuevo = Math.min(14, Math.max(0, actual + paso));
       salida.textContent = nuevo.toFixed(1);
     });
@@ -2064,7 +2078,7 @@ function registrarServiceWorker() {
       .then(function (registro) {
         console.log('Service worker listo. Alcance:', registro.scope);
         // Buscar actualizaciones cada vez que se abre la app.
-        registro.update();
+        registro.update().catch(function () { /* sin conexión: se intenta la próxima vez */ });
       })
       .catch(function (error) {
         console.warn('No se pudo registrar el service worker:', error);

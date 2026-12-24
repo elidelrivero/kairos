@@ -25,7 +25,7 @@
    agregan o quitan archivos de la lista.
    ============================================================ */
 
-const VERSION = 'kairos-v17';
+const VERSION = 'kairos-v18';
 
 // Los archivos sin los cuales la app no puede arrancar.
 const ARCHIVOS = [
@@ -115,13 +115,19 @@ function esCodigo(url) {
   return /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/');
 }
 
+/** Guarda una copia en la caché. Si no hay espacio, la app sigue funcionando igual. */
+function guardarCopia(peticion, copia) {
+  return caches.open(VERSION)
+    .then(function (cache) { return cache.put(peticion, copia); })
+    .catch(function (error) { console.warn('No se pudo guardar en caché:', error); });
+}
+
 /** Red primero: trae lo más nuevo y actualiza la copia; sin red, usa la copia. */
 function redPrimero(peticion) {
   return fetch(peticion.url, { cache: 'no-cache' })
     .then(function (respuesta) {
       if (respuesta && respuesta.status === 200) {
-        const copia = respuesta.clone();
-        caches.open(VERSION).then(function (cache) { cache.put(peticion, copia); });
+        guardarCopia(peticion, respuesta.clone());
       }
       return respuesta;
     })
@@ -137,8 +143,7 @@ function cachePrimero(peticion) {
 
     return fetch(peticion).then(function (respuesta) {
       if (respuesta && respuesta.status === 200) {
-        const copia = respuesta.clone();
-        caches.open(VERSION).then(function (cache) { cache.put(peticion, copia); });
+        guardarCopia(peticion, respuesta.clone());
       }
       return respuesta;
     });

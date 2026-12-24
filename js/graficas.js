@@ -38,7 +38,7 @@ const GRAFICAS = (function () {
   /** '#B4512B' + 0.12 → 'rgba(180, 81, 43, 0.12)' */
   function conTransparencia(hex, alfa) {
     const h = hex.replace('#', '');
-    const n = parseInt(h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h, 16);
+    const n = Number.parseInt(h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h, 16);
     return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + alfa + ')';
   }
 

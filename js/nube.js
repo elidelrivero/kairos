@@ -470,9 +470,16 @@ const NUBE = (function () {
     return lineas.join('\n');
   }
 
+  /** Un Error con código, para que mensajeDeError sepa qué decir. */
+  function errorConCodigo(codigo, mensaje) {
+    const error = new Error(mensaje);
+    error.code = codigo;
+    return error;
+  }
+
   function leerSesion(sesion, conFe) {
     if (!iaDisponible()) return Promise.reject(new Error('La IA no está configurada.'));
-    if (!navigator.onLine) return Promise.reject({ code: 'unavailable' });
+    if (!navigator.onLine) return Promise.reject(errorConCodigo('unavailable', 'Sin conexión.'));
 
     return cargar().then(function () {
       if (!ai) ai = fb.getAI(app, { backend: new fb.GoogleAIBackend() });
@@ -485,7 +492,7 @@ const NUBE = (function () {
 
       // Si Gemini tarda demasiado, se avisa en vez de dejar al usuario esperando.
       const limite = new Promise(function (_, rechazar) {
-        setTimeout(function () { rechazar({ code: 'deadline-exceeded' }); }, 30000);
+        setTimeout(function () { rechazar(errorConCodigo('deadline-exceeded', 'Gemini tardó demasiado.')); }, 30000);
       });
       return Promise.race([modelo.generateContent(resumenParaIA(sesion)), limite]);
     }).then(function (respuesta) {
