@@ -48,7 +48,7 @@ const NUBE = (function () {
 
   // Modelo de Gemini. Verificado como estable en la documentación de
   // Firebase AI Logic (dic. 2026). Si Google lo retira, solo se cambia aquí.
-  const MODELO = 'gemini-3.8-flash';
+  const MODELO = 'gemini-3.5-flash-lite';
 
   const CLAVE_COLA = 'kairos.nube.cola';
   const CLAVE_ULTIMO = 'kairos.nube.ultimo';
@@ -483,7 +483,11 @@ const NUBE = (function () {
         generationConfig: { maxOutputTokens: 300, temperature: 0.6 }
       });
 
-      return modelo.generateContent(resumenParaIA(sesion));
+      // Si Gemini tarda demasiado, se avisa en vez de dejar al usuario esperando.
+      const limite = new Promise(function (_, rechazar) {
+        setTimeout(function () { rechazar({ code: 'deadline-exceeded' }); }, 30000);
+      });
+      return Promise.race([modelo.generateContent(resumenParaIA(sesion)), limite]);
     }).then(function (respuesta) {
       const texto = (respuesta.response.text() || '').trim();
       if (!texto) throw new Error('La IA no devolvió texto.');
