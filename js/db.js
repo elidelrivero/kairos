@@ -113,7 +113,11 @@ const DB = (function () {
 
   /** CREATE — guarda un objeto nuevo y devuelve su id. */
   function crear(almacen, objeto) {
-    return operar(almacen, 'readwrite', function (a) { return a.add(objeto); });
+    return operar(almacen, 'readwrite', function (a) { return a.add(objeto); })
+      .then(function (id) {
+        avisarCambio(almacen, 'guardar', Object.assign({}, objeto, { id: id }));
+        return id;
+      });
   }
 
   /** READ — devuelve todos los registros del almacén. */
@@ -128,12 +132,49 @@ const DB = (function () {
 
   /** UPDATE — guarda un objeto que ya tiene id, reemplazando el anterior. */
   function actualizar(almacen, objeto) {
-    return operar(almacen, 'readwrite', function (a) { return a.put(objeto); });
+    return operar(almacen, 'readwrite', function (a) { return a.put(objeto); })
+      .then(function (resultado) {
+        avisarCambio(almacen, 'guardar', objeto);
+        return resultado;
+      });
   }
 
   /** DELETE — borra un registro por su id. */
   function eliminar(almacen, id) {
-    return operar(almacen, 'readwrite', function (a) { return a.delete(id); });
+    return operar(almacen, 'readwrite', function (a) { return a.delete(id); })
+      .then(function (resultado) {
+        avisarCambio(almacen, 'borrar', id);
+        return resultado;
+      });
+  }
+
+  /* ---------- 4b. Aviso de cambios (para el respaldo en la nube) ---------- */
+
+  /*
+     Cada vez que el CRUD local guarda o borra algo, se avisa a quien esté
+     escuchando. Así nube.js puede repetir la misma operación en Firestore
+     sin que las pantallas tengan que saber que existe una nube.
+
+     Las operaciones masivas (restaurar un respaldo) se hacen "en silencio":
+     si no, al bajar los datos de la nube se volverían a subir uno por uno.
+  */
+  let oyente = null;
+  let silencio = 0;
+
+  function avisarCambio(almacen, accion, valor) {
+    if (!oyente || silencio > 0) return;
+    try { oyente(almacen, accion, valor); } catch (error) { console.warn(error); }
+  }
+
+  function alCambiar(funcion) { oyente = funcion; }
+
+  /** Ejecuta una tarea sin avisar de sus cambios. */
+  function enSilencio(tarea) {
+    silencio++;
+    return Promise.resolve()
+      .then(tarea)
+      .then(function (r) { silencio--; return r; },
+            function (e) { silencio--; throw e; });
   }
 
   /* ---------- 5. Atajos propios de Kairós ---------- */
@@ -261,6 +302,10 @@ const DB = (function () {
    * dejar la base a medias con datos de cualquier otro lado.
    */
   function importar(paquete) {
+    return enSilencio(function () { return importarAhora(paquete); });
+  }
+
+  function importarAhora(paquete) {
     if (!paquete || paquete.app !== 'Kairós') {
       return Promise.reject(new Error('El archivo no es un respaldo de Kairós.'));
     }
@@ -304,6 +349,10 @@ const DB = (function () {
 
   /* ---------- 7. Lo que queda disponible para app.js ---------- */
   return {
+    alCambiar: alCambiar,
+    enSilencio: enSilencio,
+    blobATexto: blobATexto,
+    textoABlob: textoABlob,
     exportar: exportar,
     importar: importar,
     crear: crear,

@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para Kairós.
+// Son la verdadera protección de los datos en la nube: aunque alguien
+// copie la configuración pública de la app, estas reglas se ejecutan
+// en los servidores de Google y no se pueden saltar desde el navegador.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ¿La petición viene de la cuenta dueña de esta rama?
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Solo existen estas tres colecciones por usuario.
+    function coleccionValida(coleccion) {
+      return coleccion in ['sesiones', 'frases', 'perfil'];
+    }
+
+    // Cada usuario lee y escribe únicamente su propia rama:
+    // usuarios/{uid}/sesiones|frases|perfil/{id}
+    match /usuarios/{uid}/{coleccion}/{docId} {
+      allow read, delete: if esDueno(uid) && coleccionValida(coleccion);
+      allow create, update: if esDueno(uid)
+                            && coleccionValida(coleccion)
+                            && request.resource.data.size() <= 30;
+    }
+
+    // Cualquier otra ruta está cerrada para todos.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

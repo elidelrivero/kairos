@@ -78,7 +78,7 @@ function mostrarPantalla(id) {
   document.title = 'Kairós · ' + (activa.dataset.titulo || '');
 
   // Traer de la base lo que esta pantalla necesita mostrar.
-  if (AL_MOSTRAR[id]) AL_MOSTRAR[id]();
+  if (Object.prototype.hasOwnProperty.call(AL_MOSTRAR, id)) AL_MOSTRAR[id]();
 }
 
 window.addEventListener('hashchange', function () {
@@ -101,17 +101,41 @@ function nodo(etiqueta, clase, texto) {
   return elemento;
 }
 
+/*
+   Los íconos se construyen como elementos SVG, sin pasar por innerHTML.
+   Aunque su texto es fijo y no hay riesgo hoy, innerHTML es justo el
+   patrón por el que entra el XSS, y los analizadores estáticos (con razón)
+   lo marcan. Así no queda ninguno en el código.
+*/
 const ICONOS = {
-  editar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16z"/></svg>',
-  borrar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13"/></svg>'
+  editar: ['M4 20h4L18.5 9.5l-4-4L4 16z'],
+  borrar: ['M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13']
 };
 
-/** Botón redondo con un ícono. */
+function crearIcono(nombre) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  const atributos = {
+    width: '18', height: '18', viewBox: '0 0 24 24', fill: 'none',
+    stroke: 'currentColor', 'stroke-width': '1.6',
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'
+  };
+  Object.keys(atributos).forEach(function (clave) { svg.setAttribute(clave, atributos[clave]); });
+
+  const trazos = Object.prototype.hasOwnProperty.call(ICONOS, nombre) ? ICONOS[nombre] : [];
+  trazos.forEach(function (d) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  });
+  return svg;
+}
+
 function botonIcono(icono, etiqueta, alPulsar) {
   const boton = nodo('button', 'icono-btn');
   boton.type = 'button';
   boton.setAttribute('aria-label', etiqueta);
-  boton.innerHTML = ICONOS[icono];
+  boton.appendChild(crearIcono(icono));
   boton.addEventListener('click', alPulsar);
   return boton;
 }
@@ -436,6 +460,7 @@ function prepararFoto(archivo) {
 }
 
 function pintarAjustes() {
+  pintarNube(NUBE.estado());
   const formulario = document.getElementById('form-ajustes');
   if (!formulario) return;
 
@@ -674,8 +699,21 @@ function activarAjustes() {
   // Borrar todo, con confirmación
   document.getElementById('ajustes-borrar').addEventListener('click', function () {
     const zona = document.getElementById('ajustes-zona-borrar');
-    pedirConfirmacion(zona, 'Se borrarán tus sesiones, tus frases y tu perfil.', function () {
-      borrarTodo().then(function () {
+    const conNube = NUBE.estado().conectado;
+    const pregunta = conNube
+      ? 'Se borrarán tus sesiones, tus frases y tu perfil de este teléfono. Tu respaldo en la nube se conserva.'
+      : 'Se borrarán tus sesiones, tus frases y tu perfil.';
+
+    pedirConfirmacion(zona, pregunta, function () {
+      /*
+         Primero se cierra la sesión de la nube y el borrado se hace en
+         silencio. Si no, el espejo repetiría cada borrado en Firestore
+         y también se perdería el respaldo, que es justo lo que protege.
+      */
+      NUBE.cerrarSesion()
+        .catch(function () {})
+        .then(function () { return DB.enSilencio(borrarTodo); })
+        .then(function () {
         localStorage.removeItem(CLAVE_EN_CURSO);
         window.location.hash = '#/perfil';
         window.location.reload();
@@ -701,6 +739,228 @@ function borrarTodo() {
 }
 
 AL_MOSTRAR.ajustes = pintarAjustes;
+
+/* ============================================================
+   3c. RESPALDO EN LA NUBE Y LECTURA CON IA
+   ============================================================ */
+
+/*
+   Todo esto es opcional y se esconde si la app no tiene Firebase
+   configurado. La lógica de Firebase vive en nube.js; aquí solo se
+   decide qué se muestra y qué se le pregunta al usuario.
+*/
+
+function pintarNube(e) {
+  const tarjeta = document.getElementById('nube-tarjeta');
+  if (!tarjeta) return;
+
+  tarjeta.hidden = !e.configurada;
+  document.getElementById('nube-desconectado').hidden = e.conectado;
+  document.getElementById('nube-conectado').hidden = !e.conectado;
+
+  // El texto de privacidad dice la verdad según el caso.
+  const privacidad = document.getElementById('ajustes-privacidad');
+  if (privacidad) {
+    privacidad.textContent = e.conectado
+      ? 'Todo vive en este dispositivo, y tienes una copia en tu respaldo en la nube.'
+      : 'Todo vive en este dispositivo. Nada se envía a ningún servidor.';
+  }
+
+  if (!e.conectado) return;
+
+  document.getElementById('nube-correo-activo').textContent = e.correo;
+
+  const partes = [];
+  partes.push(e.ultimo
+    ? 'Último respaldo: ' + formatearFecha(e.ultimo).toLowerCase() + ' a las ' +
+      new Date(e.ultimo).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+    : 'Aún sin respaldar');
+  if (e.pendientes > 0) {
+    partes.push(e.pendientes + (e.pendientes === 1 ? ' cambio por subir' : ' cambios por subir'));
+  } else if (e.ultimo) {
+    partes.push('todo respaldado');
+  }
+  document.getElementById('nube-detalle').textContent = partes.join(' · ');
+}
+
+/** Pregunta con varias salidas, en el mismo estilo que pedirConfirmacion. */
+function preguntar(zona, texto, opciones) {
+  zona.innerHTML = '';
+  const fila = nodo('div', 'confirmar confirmar--columna');
+  fila.appendChild(nodo('span', null, texto));
+  const botones = nodo('div', 'acciones-respaldo');
+  opciones.forEach(function (op) {
+    const b = nodo('button', 'btn btn--mini ' + (op.clase || 'btn--suave'), op.texto);
+    b.type = 'button';
+    b.addEventListener('click', function () { zona.innerHTML = ''; op.accion(); });
+    botones.appendChild(b);
+  });
+  fila.appendChild(botones);
+  zona.appendChild(fila);
+}
+
+/** Bloquea los botones de la tarjeta mientras se habla con la nube. */
+function nubeOcupada(si) {
+  document.querySelectorAll('#nube-tarjeta button').forEach(function (b) { b.disabled = si; });
+  document.getElementById('nube-tarjeta').setAttribute('aria-busy', si ? 'true' : 'false');
+}
+
+function conNube(tarea, mensajeExito) {
+  nubeOcupada(true);
+  return tarea()
+    .then(function (r) { if (mensajeExito) avisar(mensajeExito(r)); return r; })
+    .catch(function (error) { console.warn(error); avisar(NUBE.mensajeDeError(error)); })
+    .then(function (r) { nubeOcupada(false); pintarNube(NUBE.estado()); return r; });
+}
+
+/*
+   Qué hacer al entrar con una cuenta:
+   - Nube vacía: se sube todo lo del teléfono.
+   - Teléfono sin sesiones y nube con datos: se ofrece traerlos (teléfono nuevo).
+   - Datos en ambos lados: se pregunta cuál conservar. Mezclarlos en
+     automático podría duplicar sesiones, así que lo decide el usuario.
+*/
+function decidirTrasEntrar() {
+  const zona = document.getElementById('nube-zona-decision');
+
+  return Promise.all([NUBE.contarNube(), DB.listar('sesiones')]).then(function (r) {
+    const nube = r[0];
+    const locales = r[1].length;
+    const enNube = nube.sesiones + nube.frases + nube.perfil;
+
+    if (enNube === 0) {
+      return conNube(NUBE.subirTodo, function (n) {
+        return 'Respaldo activado: ' + n + ' registros en la nube.';
+      });
+    }
+
+    if (locales === 0) {
+      preguntar(zona,
+        'Tu nube tiene ' + nube.sesiones + (nube.sesiones === 1 ? ' sesión. ¿Traerla' : ' sesiones. ¿Traerlas') +
+        ' a este teléfono?',
+        [
+          { texto: 'Restaurar', clase: 'btn--primario', accion: restaurarDesdeNube },
+          { texto: 'Ahora no', accion: function () {} }
+        ]);
+      return;
+    }
+
+    preguntar(zona,
+      'Tu nube tiene ' + nube.sesiones + ' sesiones y este teléfono ' + locales +
+      '. ¿Cuál quieres conservar? La otra copia se reemplaza.',
+      [
+        { texto: 'Lo de la nube', accion: restaurarDesdeNube },
+        { texto: 'Lo de este teléfono', accion: function () {
+          conNube(NUBE.subirTodo, function () { return 'Listo: la nube ahora es igual a este teléfono.'; });
+        } }
+      ]);
+  });
+}
+
+function restaurarDesdeNube() {
+  conNube(NUBE.restaurar).then(function (resumen) {
+    if (!resumen) return;
+    avisar('Restauradas ' + resumen.sesiones + ' sesiones.');
+    setTimeout(function () {
+      window.location.hash = '#/inicio';
+      window.location.reload();
+    }, 900);
+  });
+}
+
+function activarNube() {
+  const formulario = document.getElementById('form-nube');
+  if (!formulario) return;
+
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    const accion = (evento.submitter && evento.submitter.dataset.accion) || 'entrar';
+    const correo = document.getElementById('nube-correo').value.trim();
+    const contrasena = document.getElementById('nube-contrasena').value;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { avisar('Escribe un correo válido.'); return; }
+    if (contrasena.length < 6) { avisar('La contraseña debe tener al menos 6 caracteres.'); return; }
+
+    const tarea = accion === 'crear'
+      ? function () { return NUBE.crearCuenta(correo, contrasena); }
+      : function () { return NUBE.iniciarSesion(correo, contrasena); };
+
+    conNube(tarea).then(function (resultado) {
+      if (!resultado) return;
+      document.getElementById('nube-contrasena').value = '';
+      if (accion === 'crear') {
+        conNube(NUBE.subirTodo, function (n) { return 'Cuenta creada. Respaldo activado: ' + n + ' registros.'; });
+      } else {
+        decidirTrasEntrar();
+      }
+    });
+  });
+
+  document.getElementById('nube-olvide').addEventListener('click', function () {
+    const correo = document.getElementById('nube-correo').value.trim();
+    if (!correo) { avisar('Escribe tu correo arriba y vuelve a tocar aquí.'); return; }
+    conNube(function () { return NUBE.recuperarContrasena(correo); },
+      function () { return 'Te enviamos un correo para cambiar tu contraseña.'; });
+  });
+
+  document.getElementById('nube-respaldar').addEventListener('click', function () {
+    conNube(NUBE.subirTodo, function (n) { return 'Respaldo completo: ' + n + ' registros.'; });
+  });
+
+  document.getElementById('nube-restaurar').addEventListener('click', function () {
+    preguntar(document.getElementById('nube-zona-decision'),
+      'Se reemplazará lo que hay en este teléfono con tu respaldo de la nube.',
+      [
+        { texto: 'Cancelar', accion: function () {} },
+        { texto: 'Restaurar', clase: 'btn--primario', accion: restaurarDesdeNube }
+      ]);
+  });
+
+  document.getElementById('nube-salir').addEventListener('click', function () {
+    conNube(NUBE.cerrarSesion, function () {
+      return 'Cerraste sesión. Tus datos siguen en este teléfono.';
+    });
+  });
+
+  document.getElementById('nube-borrar').addEventListener('click', function () {
+    const zona = document.getElementById('nube-zona-borrar');
+    pedirConfirmacion(zona, 'Se borrará tu copia en la nube. Lo de este teléfono no se toca.', function () {
+      conNube(NUBE.borrarNube, function (n) { return 'Respaldo borrado: ' + n + ' registros.'; });
+    }, 'Borrar');
+  });
+}
+
+/*
+   Lectura de una sesión con Gemini. Antes de enviar nada se le dice al
+   usuario exactamente qué viaja a Google y qué no. La lectura se guarda
+   en la sesión, así que no se vuelve a pedir ni a gastar.
+*/
+function pedirLectura(id, zona) {
+  pedirConfirmacion(zona,
+    'Se enviará a Gemini, la IA de Google: tu deporte, tus números del check-in, tu rendimiento y lo que escribiste. No se envía tu nombre ni tu foto. Protegido por reCAPTCHA de Google.',
+    function () {
+      zona.innerHTML = '';
+      zona.appendChild(nodo('p', 'texto-apagado texto-chico', 'Leyendo tu sesión…'));
+
+      Promise.all([DB.obtener('sesiones', id), DB.leerPerfil()])
+        .then(function (r) {
+          const sesion = r[0];
+          const conFe = !r[1] || r[1].fe !== false;
+          return NUBE.leerSesion(sesion, conFe).then(function (lectura) {
+            sesion.lectura = lectura;
+            return DB.actualizar('sesiones', sesion);
+          });
+        })
+        .then(function () { pintarHistorial(); })
+        .catch(function (error) {
+          console.warn(error);
+          avisar(navigator.onLine
+            ? 'No se pudo obtener la lectura. Intenta más tarde.'
+            : 'Necesitas internet para pedir la lectura.');
+          pintarHistorial();
+        });
+    }, 'Enviar', 'btn--primario');
+}
 
 /* ============================================================
    4. CHECK-IN PREVIO — CREATE de una sesión
@@ -1034,6 +1294,23 @@ function tarjetaSesion(sesion) {
     item.appendChild(nodo('p', 'registro__nota', sesion.bien));
   }
 
+  // Lectura de la sesión con IA (opcional)
+  if (sesion.lectura && sesion.lectura.texto) {
+    const caja = nodo('div', 'lectura');
+    caja.appendChild(nodo('span', 'etiqueta', 'Lectura de Kairós · IA'));
+    caja.appendChild(nodo('p', 'lectura__texto', sesion.lectura.texto));
+    caja.appendChild(nodo('span', 'texto-apagado texto-chico', 'Generada con Gemini. Es una sugerencia, no un diagnóstico.'));
+    item.appendChild(caja);
+  } else if (sesion.completa && NUBE.iaDisponible()) {
+    const zona = nodo('div', 'lectura-zona');
+    zona.setAttribute('aria-live', 'polite');
+    const boton = nodo('button', 'btn btn--suave btn--mini', 'Pedir una lectura con IA');
+    boton.type = 'button';
+    boton.addEventListener('click', function () { pedirLectura(sesion.id, zona); });
+    zona.appendChild(boton);
+    item.appendChild(zona);
+  }
+
   // Etiquetas y acciones
   const pie = nodo('div', 'chips');
   const insignia = insigniaDeporte(sesion.deporte);
@@ -1063,7 +1340,7 @@ function tarjetaSesion(sesion) {
  * Sustituye el contenido de una tarjeta por una pregunta de confirmación.
  * Así evitamos las ventanas del navegador, que se ven feas y bloquean.
  */
-function pedirConfirmacion(contenedor, pregunta, alConfirmar, textoBoton) {
+function pedirConfirmacion(contenedor, pregunta, alConfirmar, textoBoton, claseBoton) {
   /*
      Guardamos los nodos originales, no su HTML como texto. Antes se
      hacía con innerHTML y, al cancelar, los botones se reconstruían
@@ -1084,7 +1361,7 @@ function pedirConfirmacion(contenedor, pregunta, alConfirmar, textoBoton) {
     contenedor.appendChild(original);
   });
 
-  const eliminar = nodo('button', 'btn btn--mini btn--peligro', textoBoton || 'Eliminar');
+  const eliminar = nodo('button', 'btn btn--mini ' + (claseBoton || 'btn--peligro'), textoBoton || 'Eliminar');
   eliminar.type = 'button';
   eliminar.addEventListener('click', alConfirmar);
 
@@ -1864,6 +2141,10 @@ function activarBotonInstalar() {
 function iniciar() {
   aplicarModo();
   escucharSistema();
+
+  NUBE.alCambiarEstado(pintarNube);
+  NUBE.iniciar();
+  activarNube();
 
   activarPerfil();
   activarCheckin();

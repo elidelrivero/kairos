@@ -15,3 +15,8 @@ build/
 # Variables de entorno
 .env
 .env.local
+
+# Llave de firma del APK: nunca al repositorio
+*.keystore
+*.jks
+signing-key-info.txt

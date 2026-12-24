@@ -25,7 +25,7 @@
    agregan o quitan archivos de la lista.
    ============================================================ */
 
-const VERSION = 'kairos-v16';
+const VERSION = 'kairos-v17';
 
 // Los archivos sin los cuales la app no puede arrancar.
 const ARCHIVOS = [
@@ -35,6 +35,7 @@ const ARCHIVOS = [
   './css/styles.css',
   './js/catalogo.js',
   './js/db.js',
+  './js/nube.js',
   './js/app.js',
   './js/graficas.js',
   './js/vendor/chart.umd.min.js',

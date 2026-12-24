@@ -688,3 +688,42 @@ body[data-modo="oscuro"] .respiracion__circulo span { color: var(--apagado); }
 .cta--en-espera { opacity: 0.55; }
 .bloqueo__detalle { margin: 6px 0 8px; font-weight: 600; }
 #checkin-zona-descartar .btn { width: 100%; }
+
+/* ---------- 16. RESPALDO EN LA NUBE Y LECTURA CON IA ---------- */
+
+.nube .bloque { margin-top: 12px; }
+
+/* Botón con aspecto de enlace (Olvidé mi contraseña) */
+.enlace {
+  background: none; border: 0; padding: 6px 0; margin-top: 4px;
+  color: var(--acento-fuerte); font: inherit; text-decoration: underline;
+  cursor: pointer; align-self: flex-start;
+}
+
+.confirmar--columna { flex-direction: column; align-items: stretch; gap: 10px; }
+
+.btn:disabled, .icono-btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* La lectura de Gemini dentro de una tarjeta del historial */
+.lectura {
+  margin: 10px 0 4px; padding: 12px 14px;
+  background: var(--acento-suave); border: 1px solid var(--borde-acento);
+  border-radius: 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.lectura .etiqueta { color: var(--acento-fuerte); }
+.lectura__texto { margin: 0; font-size: 14px; line-height: 1.5; color: var(--tinta); }
+.lectura-zona { margin: 8px 0 2px; }
+
+/* En la tarjeta de la nube los botones van uno bajo otro, todos del mismo ancho */
+#nube-conectado .acciones-respaldo { display: grid; grid-template-columns: 1fr; }
+#nube-zona-borrar { margin-top: 14px; }
+#nube-zona-borrar .btn { width: 100%; }
+#nube-zona-decision:not(:empty) { margin-top: 14px; }
+
+/* La insignia de reCAPTCHA taparía la barra inferior. Google permite
+   ocultarla si el aviso aparece en el flujo (tarjeta de la nube y
+   consentimiento de la IA). */
+.grecaptcha-badge { visibility: hidden; }
+.texto-mini { font-size: 11px; line-height: 1.45; margin-top: 12px; }
+.texto-mini a { color: inherit; }

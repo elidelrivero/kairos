@@ -73,7 +73,7 @@
         <div class="empuje"></div>
 
         <button class="btn btn--primario" type="submit">Comenzar</button>
-        <p class="texto-apagado texto-chico centrado">Tus datos se guardan solo en este dispositivo.</p>
+        <p class="texto-apagado texto-chico centrado">Tus datos se guardan en este dispositivo. Si quieres, después puedes activar un respaldo en la nube.</p>
       </form>
     </div>
   </section>
@@ -550,7 +550,63 @@
       <article class="tarjeta">
         <h2 class="subtitulo">Tus datos</h2>
         <p class="texto-chico" id="ajustes-resumen">—</p>
-        <p class="texto-apagado texto-chico">Todo vive en este dispositivo. Nada se envía a ningún servidor.</p>
+        <p class="texto-apagado texto-chico" id="ajustes-privacidad">Todo vive en este dispositivo. Nada se envía a ningún servidor.</p>
+      </article>
+
+      <!-- Respaldo en la nube: solo aparece si la app tiene Firebase configurado -->
+      <article class="tarjeta nube" id="nube-tarjeta" hidden>
+        <h2 class="subtitulo">Respaldo en la nube</h2>
+
+        <!-- Sin cuenta -->
+        <div id="nube-desconectado">
+          <p class="texto-chico">
+            Opcional. Guarda una copia de tus sesiones, frases y perfil en tu propia
+            cuenta, para no perderlas si cambias o pierdes el teléfono.
+          </p>
+          <p class="texto-apagado texto-chico">
+            Tus datos siguen viviendo en este teléfono. La copia se guarda en Firebase
+            de Google y solo tu cuenta puede leerla.
+          </p>
+          <form class="bloque" id="form-nube" novalidate>
+            <div class="campo">
+              <label for="nube-correo">Correo</label>
+              <input class="input" type="email" id="nube-correo" autocomplete="email" required>
+            </div>
+            <div class="campo">
+              <label for="nube-contrasena">Contraseña</label>
+              <input class="input" type="password" id="nube-contrasena" autocomplete="current-password" minlength="6" required>
+            </div>
+            <div class="acciones-respaldo">
+              <button class="btn btn--primario btn--mini" type="submit" data-accion="entrar">Iniciar sesión</button>
+              <button class="btn btn--suave btn--mini" type="submit" data-accion="crear">Crear cuenta</button>
+            </div>
+            <button class="enlace texto-chico" type="button" id="nube-olvide">Olvidé mi contraseña</button>
+          </form>
+        </div>
+
+        <!-- Con cuenta -->
+        <div id="nube-conectado" hidden>
+          <p class="texto-chico"><strong>Respaldo activo</strong> · <span id="nube-correo-activo"></span></p>
+          <p class="texto-apagado texto-chico" id="nube-detalle"></p>
+          <div class="acciones-respaldo">
+            <button class="btn btn--suave btn--mini" type="button" id="nube-respaldar">Respaldar ahora</button>
+            <button class="btn btn--suave btn--mini" type="button" id="nube-restaurar">Restaurar desde la nube</button>
+            <button class="btn btn--suave btn--mini" type="button" id="nube-salir">Cerrar sesión</button>
+          </div>
+          <div id="nube-zona-borrar">
+            <button class="btn btn--mini btn--peligro" type="button" id="nube-borrar">Borrar mi respaldo en la nube</button>
+          </div>
+        </div>
+
+        <!-- Preguntas que la nube necesita hacer (restaurar, reemplazar…) -->
+        <div id="nube-zona-decision"></div>
+
+        <!-- reCAPTCHA exige este aviso cuando se oculta su insignia -->
+        <p class="texto-apagado texto-mini">
+          Protegido por reCAPTCHA de Google. Aplican su
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a> y sus
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio</a>.
+        </p>
       </article>
 
       <article class="tarjeta">
@@ -611,6 +667,7 @@
 <script src="js/vendor/chart.umd.min.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/db.js"></script>
+<script src="js/nube.js"></script>
 <script src="js/app.js"></script>
 <script src="js/graficas.js"></script>
 </body>
