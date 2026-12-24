@@ -4,6 +4,7 @@
   "description": "Prepara tu mente antes de competir, reflexiona después y descubre cómo tu estado mental influye en tu rendimiento.",
   "lang": "es",
   "dir": "ltr",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -29,6 +30,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "iconos/captura-inicio.png",
+      "sizes": "780x1560",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Inicio con el versículo del día y tu semana"
+    },
+    {
+      "src": "iconos/captura-rutina.png",
+      "sizes": "780x1560",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Rutina de respiración antes de competir"
+    },
+    {
+      "src": "iconos/captura-progreso.png",
+      "sizes": "780x1560",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tu progreso en gráficas"
     }
   ],
   "shortcuts": [
