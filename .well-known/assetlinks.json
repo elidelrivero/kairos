@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.kairos_lemon_zeta.twa",
+      "sha256_cert_fingerprints": [
+        "D2:5B:DD:FB:54:22:96:46:11:87:61:FF:C3:C5:9C:11:5F:BF:5A:BA:6A:60:D5:2B:6F:0C:0D:03:15:42:BD:94"
+      ]
+    }
+  }
+]
