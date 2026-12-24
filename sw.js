@@ -98,12 +98,12 @@ self.addEventListener('fetch', function (evento) {
 
   // b) El código de la app: primero la red, la caché solo sin conexión.
   if (esCodigo(url)) {
-    evento.respondWith(redPrimero(peticion));
+    evento.respondWith(redPrimero(evento));
     return;
   }
 
   // c) Tipografías, íconos y Chart.js: primero la caché.
-  evento.respondWith(cachePrimero(peticion));
+  evento.respondWith(cachePrimero(evento));
 });
 
 
@@ -123,11 +123,13 @@ function guardarCopia(peticion, copia) {
 }
 
 /** Red primero: trae lo más nuevo y actualiza la copia; sin red, usa la copia. */
-function redPrimero(peticion) {
+function redPrimero(evento) {
+  const peticion = evento.request;
   return fetch(peticion.url, { cache: 'no-cache' })
     .then(function (respuesta) {
       if (respuesta && respuesta.status === 200) {
-        guardarCopia(peticion, respuesta.clone());
+        // waitUntil: el navegador no apaga el worker hasta terminar la copia.
+        evento.waitUntil(guardarCopia(peticion, respuesta.clone()));
       }
       return respuesta;
     })
@@ -137,13 +139,15 @@ function redPrimero(peticion) {
 }
 
 /** Caché primero: rápido para lo que casi nunca cambia. */
-function cachePrimero(peticion) {
+function cachePrimero(evento) {
+  const peticion = evento.request;
   return caches.match(peticion).then(function (guardado) {
     if (guardado) return guardado;
 
     return fetch(peticion).then(function (respuesta) {
       if (respuesta && respuesta.status === 200) {
-        guardarCopia(peticion, respuesta.clone());
+        // waitUntil: el navegador no apaga el worker hasta terminar la copia.
+        evento.waitUntil(guardarCopia(peticion, respuesta.clone()));
       }
       return respuesta;
     });
